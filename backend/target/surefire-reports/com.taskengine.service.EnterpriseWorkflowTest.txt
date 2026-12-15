@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.taskengine.service.EnterpriseWorkflowTest
--------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.05 s - in com.taskengine.service.EnterpriseWorkflowTest
