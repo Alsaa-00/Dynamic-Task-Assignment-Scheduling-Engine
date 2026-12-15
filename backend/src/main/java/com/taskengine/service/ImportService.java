@@ -318,10 +318,10 @@ public class ImportService {
                 TaskItem task = new TaskItem();
                 task.setTitle(title);
                 task.setDescription(description);
-                task.setRequiredSkill(requiredSkill);
+                task.setRequiredSkill(cleanSkill(requiredSkill));
                 task.setDurationHours(duration);
                 task.setPriority(normalizePriority(priority));
-                task.setDeadline(deadline.isBlank() ? LocalDate.now().plusDays(7).toString() : deadline);
+                task.setDeadline(resolveFeasibleDeadline(deadline));
                 task.setStatus("Pending");
                 task.setCreatedAt(LocalDateTime.now());
 
@@ -381,10 +381,10 @@ public class ImportService {
                 TaskItem task = new TaskItem();
                 task.setTitle(title);
                 task.setDescription(description);
-                task.setRequiredSkill(requiredSkill);
+                task.setRequiredSkill(cleanSkill(requiredSkill));
                 task.setDurationHours(duration);
                 task.setPriority(normalizePriority(priority));
-                task.setDeadline(deadline.isBlank() ? LocalDate.now().plusDays(7).toString() : deadline);
+                task.setDeadline(resolveFeasibleDeadline(deadline));
                 task.setStatus("Pending");
                 task.setCreatedAt(LocalDateTime.now());
 
@@ -435,5 +435,30 @@ public class ImportService {
     private String generateEmail(String name) {
         if (name == null || name.isBlank()) return "emp" + UUID.randomUUID().toString().substring(0, 6) + "@company.com";
         return name.toLowerCase().replaceAll("[^a-z0-9]", "") + "@company.com";
+    }
+
+    private String resolveFeasibleDeadline(String deadlineStr) {
+        if (deadlineStr == null || deadlineStr.isBlank()) {
+            return LocalDate.now().plusDays(7).toString();
+        }
+        try {
+            LocalDate d = LocalDate.parse(deadlineStr.trim());
+            if (d.isBefore(LocalDate.now())) {
+                // Auto-heal expired deadlines on import to ensure scheduling feasibility
+                return LocalDate.now().plusDays(7).toString();
+            }
+            return d.toString();
+        } catch (Exception e) {
+            return LocalDate.now().plusDays(7).toString();
+        }
+    }
+
+    private String cleanSkill(String skill) {
+        if (skill == null) return "Java";
+        String s = skill.trim();
+        if (s.contains(",")) {
+            s = s.split(",")[0].trim();
+        }
+        return s.isEmpty() ? "Java" : s;
     }
 }

@@ -29,6 +29,14 @@ public class AssignmentScoringConfig {
     private double availabilityWeight = DEFAULT_AVAILABILITY_WEIGHT;
     private double reliabilityWeight = DEFAULT_RELIABILITY_WEIGHT;
 
+    private int agingThresholdCriticalMinutes = 15;
+    private int agingThresholdHighHours = 2;
+    private int agingThresholdMediumHours = 24;
+    private int agingThresholdLowHours = 72;
+    private int maxAgingScoreCap = 100;
+    private boolean allowPriorityPromotion = false;
+    private int maxPreemptionProgressPercent = 85;
+
     public double getSkillWeight() {
         return skillWeight;
     }
@@ -60,4 +68,25 @@ public class AssignmentScoringConfig {
     public void setReliabilityWeight(double reliabilityWeight) {
         this.reliabilityWeight = reliabilityWeight;
     }
+
+    public int getAgingThresholdCriticalMinutes() { return agingThresholdCriticalMinutes; }
+    public void setAgingThresholdCriticalMinutes(int val) { this.agingThresholdCriticalMinutes = val > 0 ? val : 15; }
+
+    public int getAgingThresholdHighHours() { return agingThresholdHighHours; }
+    public void setAgingThresholdHighHours(int val) { this.agingThresholdHighHours = val > 0 ? val : 2; }
+
+    public int getAgingThresholdMediumHours() { return agingThresholdMediumHours; }
+    public void setAgingThresholdMediumHours(int val) { this.agingThresholdMediumHours = val > 0 ? val : 24; }
+
+    public int getAgingThresholdLowHours() { return agingThresholdLowHours; }
+    public void setAgingThresholdLowHours(int val) { this.agingThresholdLowHours = val > 0 ? val : 72; }
+
+    public int getMaxAgingScoreCap() { return maxAgingScoreCap; }
+    public void setMaxAgingScoreCap(int val) { this.maxAgingScoreCap = val >= 10 ? val : 100; }
+
+    public boolean isAllowPriorityPromotion() { return allowPriorityPromotion; }
+    public void setAllowPriorityPromotion(boolean val) { this.allowPriorityPromotion = val; }
+
+    public int getMaxPreemptionProgressPercent() { return maxPreemptionProgressPercent; }
+    public void setMaxPreemptionProgressPercent(int val) { this.maxPreemptionProgressPercent = (val >= 10 && val <= 99) ? val : 85; }
 }

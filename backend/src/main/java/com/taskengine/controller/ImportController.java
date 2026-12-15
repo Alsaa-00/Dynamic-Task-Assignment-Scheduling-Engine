@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/import")
@@ -48,11 +49,14 @@ public class ImportController {
 
     @GetMapping("/template/tasks")
     public ResponseEntity<byte[]> getTaskTemplate() {
+        LocalDate now = LocalDate.now();
         String csv = "Title,Description,RequiredSkill,DurationHours,Priority,Deadline\n" +
-                "Implement JWT Authentication,Implement user login and token generation,Java,4,High,2026-11-15\n" +
-                "Design Navigation Sidebar,Create responsive collapsible navigation,CSS,3,Medium,2026-11-12\n" +
-                "Build REST Endpoints,Develop CRUD APIs with Spring Boot,Java,5,High,2026-11-14\n" +
-                "Database Index Optimization,Add composite indices to query tables,SQL,2,Low,2026-11-20\n";
+                "Implement JWT Authentication,Implement user login and token generation,Java,4,High," + now.plusDays(7) + "\n" +
+                "Design Navigation Sidebar,Create responsive collapsible navigation,React js,3,Medium," + now.plusDays(10) + "\n" +
+                "Build REST Endpoints,Develop CRUD APIs with Spring Boot,Spring Boot,4,High," + now.plusDays(8) + "\n" +
+                "Database Index Optimization,Add composite indices to query tables,SQL,2,Low," + now.plusDays(12) + "\n" +
+                "Security Vulnerability Audit,Perform pen-testing and code security scanning,Security,3,Critical," + now.plusDays(5) + "\n" +
+                "DevOps Container Deployment,Deploy Kubernetes pods and configure ingress,DevOps,5,High," + now.plusDays(9) + "\n";
 
         byte[] bytes = csv.getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()

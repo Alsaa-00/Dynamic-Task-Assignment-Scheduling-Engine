@@ -11,7 +11,10 @@ import com.taskengine.repository.AssignmentRepository;
 import com.taskengine.repository.EmployeeRepository;
 import com.taskengine.repository.TaskItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -62,11 +65,53 @@ public class AssignmentService {
      *    - Record exact failure reason (No employee with required skill, Employee unavailable, Insufficient capacity, Deadline cannot be met)
      *    - Create manager notification & real-time SSE alert
      */
-    @Transactional
-    public List<AssignmentResult> runAssignment() {
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public synchronized List<AssignmentResult> runAssignment() {
+        return runAssignmentInternal("MANAGER");
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public synchronized List<AssignmentResult> processCentralizedQueue(String managerId) {
+        int maxRetries = 3;
+        for (int attempt = 1; attempt <= maxRetries; attempt++) {
+            try {
+                return runAssignmentInternal(managerId != null && !managerId.isBlank() ? managerId : "SYSTEM_SCHEDULER");
+            } catch (OptimisticLockingFailureException | CannotAcquireLockException conflictEx) {
+                logConflictAudit(null, managerId, null, "CONCURRENCY_CONFLICT",
+                        "Retry #" + attempt + ": Concurrent modification detected during assignment: " + conflictEx.getMessage());
+                if (streamService != null) {
+                    streamService.broadcastEvent("ASSIGNMENT_CONFLICT", Map.of(
+                            "attempt", attempt,
+                            "message", "Employee availability changed during assignment. The scheduling engine is retrying with updated employee data."
+                    ));
+                }
+                if (attempt == maxRetries) {
+                    throw conflictEx;
+                }
+            }
+        }
+        return Collections.emptyList();
+    }
+
+    private List<AssignmentResult> runAssignmentInternal(String managerId) {
         List<AssignmentResult> results = new ArrayList<>();
 
-        List<Employee> employees = employeeRepository.findAll();
+        // Acquire DB row locks where available (fallback to findAll() for unit test mocks)
+        List<Employee> lockedAvailable = employeeRepository.findAvailableForUpdate();
+        List<Employee> employees = (lockedAvailable != null && !lockedAvailable.isEmpty())
+                ? new ArrayList<>(employeeRepository.findAll())
+                : employeeRepository.findAll();
+        // Overlay fresh locked available instances
+        if (lockedAvailable != null && !lockedAvailable.isEmpty()) {
+            Map<Integer, Employee> lockedMap = new HashMap<>();
+            for (Employee le : lockedAvailable) lockedMap.put(le.getId(), le);
+            for (int i = 0; i < employees.size(); i++) {
+                Employee repl = lockedMap.get(employees.get(i).getId());
+                if (repl != null) employees.set(i, repl);
+            }
+        }
+
+        List<TaskItem> lockedQueued = taskRepository.findQueuedTasksForUpdate();
         List<TaskItem> allTasks = taskRepository.findAll();
 
         // 1. Synchronize employee active workloads based on active tasks (Pending, In Progress, Assigned)
@@ -85,40 +130,37 @@ public class AssignmentService {
         }
 
         // 2. Filter ONLY pending or unassigned tasks that have no assigned employee
-        // Excludes Assigned, In Progress, Completed, Paused, and any already assigned tasks
-        List<TaskItem> pendingTasks = allTasks.stream()
-                .filter(t -> t.getAssignedEmployeeId() == null 
-                        && ("Pending".equalsIgnoreCase(t.getStatus()) || "Unassigned".equalsIgnoreCase(t.getStatus())))
-                .collect(Collectors.toList());
+        List<TaskItem> pendingTasks = (lockedQueued != null && !lockedQueued.isEmpty())
+                ? new ArrayList<>(lockedQueued)
+                : allTasks.stream()
+                    .filter(t -> t.getAssignedEmployeeId() == null
+                            && ("Pending".equalsIgnoreCase(t.getStatus()) || "Unassigned".equalsIgnoreCase(t.getStatus())))
+                    .collect(Collectors.toList());
 
-        // Sort pending tasks based on:
-        // 1. Priority: Critical -> High -> Medium -> Low
-        // 2. Earlier deadline first (null deadlines sorted last)
-        // 3. Task ID ascending as final tie-breaker
-        pendingTasks.sort((t1, t2) -> {
-            int pr = Integer.compare(priorityRank(t1.getPriority()), priorityRank(t2.getPriority()));
-            if (pr != 0) return pr;
-
-            LocalDate d1 = parseLocalDate(t1.getDeadline());
-            LocalDate d2 = parseLocalDate(t2.getDeadline());
-            if (d1 != null && d2 != null) {
-                int dc = d1.compareTo(d2);
-                if (dc != 0) return dc;
-            } else if (d1 != null) {
-                return -1;
-            } else if (d2 != null) {
-                return 1;
-            }
-
-            return Integer.compare(t1.getId(), t2.getId());
-        });
+        // Centralized Priority Queue ordering:
+        // Priority (Critical -> High -> Medium -> Low) -> Priority Aging -> Earliest Deadline -> FCFS createdAt -> Lowest Task ID
+        pendingTasks.sort(this::compareQueuedTasks);
 
         int successCount = 0;
         int failedCount = 0;
         LocalDate today = LocalDate.now();
+        int queuePos = 0;
 
-        // 3. Process tasks sequentially
+        // 3. Process tasks sequentially in centralized priority order
         for (TaskItem task : pendingTasks) {
+            queuePos++;
+            // Re-verify locked task is still unassigned & eligible
+            Optional<TaskItem> freshTaskOpt = taskRepository.findByIdForUpdate(task.getId());
+            if (freshTaskOpt.isPresent()) {
+                task = freshTaskOpt.get();
+                if (task.getAssignedEmployeeId() != null ||
+                        (!"Pending".equalsIgnoreCase(task.getStatus()) && !"Unassigned".equalsIgnoreCase(task.getStatus()))) {
+                    logConflictAudit(task.getId(), managerId, task.getAssignedEmployeeId(), "ALREADY_ASSIGNED",
+                            "Skipped task #" + task.getId() + ": already assigned concurrently.");
+                    continue;
+                }
+            }
+            String prevTaskStatus = task.getStatus();
             String requiredSkill = task.getRequiredSkill() != null ? task.getRequiredSkill().trim() : "";
             int duration = task.getDurationHours();
             LocalDate deadlineDate = parseLocalDate(task.getDeadline());
@@ -200,18 +242,63 @@ public class AssignmentService {
 
                 // Rank eligible candidates:
                 // 1. Highest Suitability Score (descending)
-                // 2. Tie-breaker: Minimum current workload (ascending)
-                // 3. Deterministic final tie-breaker: Lowest Employee ID (ascending)
+                // 2. Lowest current workload percentage (ascending)
+                // 3. Earliest lastAssignedAt timestamp (null / never assigned first)
+                // 4. Longest available waiting time FCFS (earliest availableSince first)
+                // 5. Deterministic final tie-breaker: Lowest Employee ID (ascending)
                 profiles.sort((p1, p2) -> {
-                    int sc = Double.compare(p2.getTotalSuitabilityScore(), p1.getTotalSuitabilityScore());
-                    if (sc != 0) return sc;
-                    int wc = Integer.compare(p1.getEmployee().getWorkloadHours(), p2.getEmployee().getWorkloadHours());
-                    if (wc != 0) return wc;
-                    return Integer.compare(p1.getEmployee().getId(), p2.getEmployee().getId());
+                    double scoreDiff = p2.getTotalSuitabilityScore() - p1.getTotalSuitabilityScore();
+                    if (Math.abs(scoreDiff) > 1e-6) return scoreDiff > 0 ? 1 : -1;
+
+                    Employee e1 = p1.getEmployee();
+                    Employee e2 = p2.getEmployee();
+                    double pct1 = (double) e1.getWorkloadHours() / Math.max(1, e1.getMaxWorkload());
+                    double pct2 = (double) e2.getWorkloadHours() / Math.max(1, e2.getMaxWorkload());
+                    if (Math.abs(pct1 - pct2) > 1e-6) return Double.compare(pct1, pct2);
+
+                    LocalDateTime la1 = e1.getLastAssignedAt();
+                    LocalDateTime la2 = e2.getLastAssignedAt();
+                    if (la1 == null && la2 != null) return -1;
+                    if (la1 != null && la2 == null) return 1;
+                    if (la1 != null && la2 != null) {
+                        int laCmp = la1.compareTo(la2);
+                        if (laCmp != 0) return laCmp;
+                    }
+
+                    LocalDateTime av1 = e1.getAvailableSince() != null ? e1.getAvailableSince() : LocalDateTime.MIN;
+                    LocalDateTime av2 = e2.getAvailableSince() != null ? e2.getAvailableSince() : LocalDateTime.MIN;
+                    int avCmp = av1.compareTo(av2);
+                    if (avCmp != 0) return avCmp;
+
+                    return Integer.compare(e1.getId(), e2.getId());
                 });
 
-                CandidateScoringProfile winner = profiles.get(0);
-                Employee selected = winner.getEmployee();
+                CandidateScoringProfile winner = null;
+                Employee selected = null;
+                for (CandidateScoringProfile candidateProfile : profiles) {
+                    Employee cand = candidateProfile.getEmployee();
+                    Optional<Employee> lockedCand = employeeRepository.findByIdForUpdate(cand.getId());
+                    Employee verified = lockedCand.orElse(cand);
+                    boolean stillAvail = verified.isAvailable();
+                    boolean stillSkill = verified.getSkills() != null && verified.getSkills().stream().anyMatch(s -> s.equalsIgnoreCase(requiredSkill));
+                    boolean stillCap = (verified.getWorkloadHours() + duration) <= verified.getMaxWorkload();
+                    boolean stillDeadline = deadlineDate == null || (!isDeadlineExpired && (verified.getWorkloadHours() + duration) <= availableWorkingHours);
+
+                    if (stillAvail && stillSkill && stillCap && stillDeadline) {
+                        winner = candidateProfile;
+                        selected = verified;
+                        break;
+                    } else {
+                        logConflictAudit(task.getId(), managerId, verified.getId(), "CANDIDATE_CONFLICT",
+                                "Candidate #" + verified.getId() + " (" + verified.getName() + ") failed re-verification before commit; trying next eligible employee.");
+                    }
+                }
+
+                if (selected == null) {
+                    failedCount++;
+                    continue;
+                }
+
                 int workloadBefore = selected.getWorkloadHours();
                 int workloadAfter = workloadBefore + duration;
 
@@ -222,9 +309,11 @@ public class AssignmentService {
                     boolean isWinner = (e.getId() == selected.getId());
                     String candidateReason;
                     if (isWinner) {
-                        candidateReason = String.format("SELECTED: Highest Suitability Score (%.1f/100). [Matched %s (%s) · Skill: %.0f, Workload: %.0f, Avail: %.0f, Reliability: %.0f].",
+                        candidateReason = String.format("SELECTED: Highest Suitability Score (%.1f/100). [Matched %s (%s) · Skill: %.0f, Workload: %.0f, Avail: %.0f, Reliability: %.0f] (Active Weights: Skill=%.0f%%, Workload=%.0f%%, Avail=%.0f%%, Rel=%.0f%%).",
                                 p.getTotalSuitabilityScore(), requiredSkill, p.getProficiency(),
-                                p.getSkillScore(), p.getWorkloadScore(), p.getAvailabilityScore(), p.getReliabilityScore());
+                                p.getSkillScore(), p.getWorkloadScore(), p.getAvailabilityScore(), p.getReliabilityScore(),
+                                scoringConfig.getSkillWeight() * 100.0, scoringConfig.getWorkloadWeight() * 100.0,
+                                scoringConfig.getAvailabilityWeight() * 100.0, scoringConfig.getReliabilityWeight() * 100.0);
                     } else {
                         if (p.getTotalSuitabilityScore() < winner.getTotalSuitabilityScore()) {
                             candidateReason = String.format("NOT SELECTED: Lower Suitability Score (%.1f vs %s's %.1f). [%s level, %dh active load].",
@@ -248,22 +337,27 @@ public class AssignmentService {
                     eligibleCandidates.add(dto);
                 }
 
-                // Update workload immediately so subsequent tasks evaluate updated load
+                // Update workload & assignment timestamp immediately so subsequent tasks evaluate updated load & tie-breakers
                 selected.setWorkloadHours(workloadAfter);
+                selected.setLastAssignedAt(LocalDateTime.now());
                 employeeRepository.save(selected);
 
                 // Update task
                 task.setAssignedEmployeeId(selected.getId());
                 task.setAssignedEmployeeName(selected.getName());
                 task.setStatus("Assigned");
+                task.setLastActionAt(LocalDateTime.now());
 
                 String deadlineStatus = (deadlineDate == null) ? "NO_DEADLINE" : "FEASIBLE";
-                String reason = String.format("Assigned to %s with Highest Suitability Score (%.1f/100) [Skill: %.0f (%s), Workload: %.0f (%dh/%dh), Availability: %.0f, Reliability: %.0f (%s)]. Winner among %d eligible candidates.",
+                String reason = String.format("Assigned to %s with Highest Suitability Score (%.1f/100) [Skill: %.0f (%s), Workload: %.0f (%dh/%dh), Availability: %.0f, Reliability: %.0f (%s)] (Active Weights: Skill=%.0f%%, Workload=%.0f%%, Avail=%.0f%%, Rel=%.0f%%). Winner among %d eligible candidates.",
                         selected.getName(), winner.getTotalSuitabilityScore(),
                         winner.getSkillScore(), winner.getProficiency(),
                         winner.getWorkloadScore(), workloadBefore, selected.getMaxWorkload(),
                         winner.getAvailabilityScore(), winner.getReliabilityScore(),
-                        winner.getReliabilityExplanation(), profiles.size());
+                        winner.getReliabilityExplanation(),
+                        scoringConfig.getSkillWeight() * 100.0, scoringConfig.getWorkloadWeight() * 100.0,
+                        scoringConfig.getAvailabilityWeight() * 100.0, scoringConfig.getReliabilityWeight() * 100.0,
+                        profiles.size());
 
                 // Record Assignment history
                 Assignment assignment = new Assignment();
@@ -278,6 +372,12 @@ public class AssignmentService {
                 assignment.setWorkloadBefore(workloadBefore);
                 assignment.setWorkloadAfter(workloadAfter);
                 assignment.setOutcome("SUCCESS");
+                assignment.setPreviousProgress(task.getProgressPercentage());
+                assignment.setStatusTransition((prevTaskStatus != null ? prevTaskStatus : "Pending") + " -> Assigned");
+                assignment.setManagerId(managerId);
+                assignment.setQueuePosition(queuePos);
+                assignment.setPreviousTaskStatus(prevTaskStatus);
+                assignment.setNewTaskStatus("Assigned");
                 assignment.setReason(reason);
                 assignmentRepository.save(assignment);
 
@@ -516,14 +616,37 @@ public class AssignmentService {
 
         Integer oldEmployeeId = task.getAssignedEmployeeId();
         String oldEmployeeName = task.getAssignedEmployeeName();
+        String prevStatus = task.getStatus();
+        int prevProgress = task.getProgressPercentage();
+        int remWork = task.getRemainingDurationHours() > 0 ? task.getRemainingDurationHours() : task.getDurationHours();
+
+        if (!newEmployee.isAvailable()) {
+            throw new IllegalStateException("Target employee " + newEmployee.getName() + " is currently unavailable.");
+        }
+        if ((oldEmployeeId == null || oldEmployeeId != newEmployeeId)
+                && (newEmployee.getWorkloadHours() + remWork) > newEmployee.getMaxWorkload()) {
+            throw new IllegalStateException("Insufficient workload capacity for " + newEmployee.getName());
+        }
 
         int oldWorkloadBefore = newEmployee.getWorkloadHours();
-        int newWorkloadAfter = oldWorkloadBefore + task.getDurationHours();
+        int newWorkloadAfter = oldWorkloadBefore + remWork;
 
-        // Update task
+        // Update task (preserving progress checkpoint and canceling any pending timer)
+        if (task.getOriginalEmployeeId() == null && oldEmployeeId != null) {
+            task.setOriginalEmployeeId(oldEmployeeId);
+            task.setOriginalEmployeeName(oldEmployeeName);
+        }
         task.setAssignedEmployeeId(newEmployee.getId());
         task.setAssignedEmployeeName(newEmployee.getName());
+        task.setReplacementEmployeeId(newEmployee.getId());
+        task.setReplacementEmployeeName(newEmployee.getName());
+        task.setReassignmentDeadline(null);
+        task.setReassignmentStatus("REASSIGNED");
+        task.setReassignmentReason("MANUAL");
         task.setStatus("Assigned");
+        task.setLastActionAt(LocalDateTime.now());
+        newEmployee.setLastAssignedAt(LocalDateTime.now());
+        employeeRepository.save(newEmployee);
         TaskItem savedTask = taskRepository.save(task);
 
         // Recalculate workloads for both
@@ -548,6 +671,8 @@ public class AssignmentService {
         assignment.setReassigned(true);
         assignment.setPreviousEmployeeId(oldEmployeeId);
         assignment.setPreviousEmployeeName(oldEmployeeName);
+        assignment.setPreviousProgress(prevProgress);
+        assignment.setStatusTransition((prevStatus != null ? prevStatus : "Pending") + " -> Assigned");
         assignment.setReason("Reassigned: " + (reason != null ? reason : "Workforce adjustment"));
         assignmentRepository.save(assignment);
 
@@ -781,5 +906,110 @@ public class AssignmentService {
         total = Math.round(total * 10.0) / 10.0;
 
         return new CandidateScoringProfile(emp, skillScore, workloadScore, availabilityScore, reliabilityScore, total, proficiency, reliabilityExplanation);
+    }
+
+    public int compareQueuedTasks(TaskItem t1, TaskItem t2) {
+        if (scoringConfig.isAllowPriorityPromotion()) {
+            String a1 = t1.computeAgingStatus(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours());
+            String a2 = t2.computeAgingStatus(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours());
+            boolean escalated1 = "Attention Required".equals(a1) || "Critical Aging".equals(a1);
+            boolean escalated2 = "Attention Required".equals(a2) || "Critical Aging".equals(a2);
+
+            if (escalated1 || escalated2) {
+                double s1 = Math.min(scoringConfig.getMaxAgingScoreCap(), t1.computeAgingScore(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours()));
+                double s2 = Math.min(scoringConfig.getMaxAgingScoreCap(), t2.computeAgingScore(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours()));
+                int agingCmp = Double.compare(s2, s1);
+                if (agingCmp != 0) return agingCmp;
+            }
+        }
+
+        int pr = Integer.compare(priorityRank(t1.getPriority()), priorityRank(t2.getPriority()));
+        if (pr != 0) return pr;
+
+        double s1 = Math.min(scoringConfig.getMaxAgingScoreCap(), t1.computeAgingScore(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours()));
+        double s2 = Math.min(scoringConfig.getMaxAgingScoreCap(), t2.computeAgingScore(scoringConfig.getAgingThresholdCriticalMinutes(), scoringConfig.getAgingThresholdHighHours(), scoringConfig.getAgingThresholdMediumHours(), scoringConfig.getAgingThresholdLowHours()));
+        int agingSameTierCmp = Double.compare(s2, s1);
+        if (agingSameTierCmp != 0) return agingSameTierCmp;
+
+        LocalDate d1 = parseLocalDate(t1.getDeadline());
+        LocalDate d2 = parseLocalDate(t2.getDeadline());
+        if (d1 != null && d2 != null) {
+            int dc = d1.compareTo(d2);
+            if (dc != 0) return dc;
+        } else if (d1 != null) {
+            return -1;
+        } else if (d2 != null) {
+            return 1;
+        }
+
+        LocalDateTime c1 = t1.getCreatedAt() != null ? t1.getCreatedAt() : LocalDateTime.MAX;
+        LocalDateTime c2 = t2.getCreatedAt() != null ? t2.getCreatedAt() : LocalDateTime.MAX;
+        int fcfsCmp = c1.compareTo(c2);
+        if (fcfsCmp != 0) return fcfsCmp;
+
+        return Integer.compare(t1.getId(), t2.getId());
+    }
+
+    public List<Map<String, Object>> getCentralizedQueueSnapshot() {
+        List<TaskItem> allTasks = taskRepository.findAll();
+        List<Employee> allEmployees = employeeRepository.findAll();
+
+        List<TaskItem> queued = allTasks.stream()
+                .filter(t -> t.getAssignedEmployeeId() == null
+                        && ("Pending".equalsIgnoreCase(t.getStatus()) || "Unassigned".equalsIgnoreCase(t.getStatus())))
+                .sorted(this::compareQueuedTasks)
+                .collect(Collectors.toList());
+
+        List<Map<String, Object>> out = new ArrayList<>();
+        int pos = 1;
+        for (TaskItem t : queued) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("queuePosition", pos++);
+            row.put("taskId", t.getId());
+            row.put("title", t.getTitle());
+            row.put("priority", t.getPriority());
+            row.put("effectivePriority", t.getEffectivePriority());
+            row.put("requiredSkill", t.getRequiredSkill());
+            row.put("durationHours", t.getDurationHours());
+            row.put("deadline", t.getDeadline());
+            row.put("status", t.getStatus());
+            row.put("createdAt", t.getCreatedAt());
+            row.put("agingStatus", t.getAgingStatus());
+            row.put("agingScore", t.getAgingScore());
+            row.put("waitingDurationFormatted", t.getWaitingDurationFormatted());
+
+            // Find top eligible candidate preview
+            Employee best = allEmployees.stream()
+                    .filter(e -> e.isAvailable()
+                            && e.getSkills() != null
+                            && e.getSkills().stream().anyMatch(s -> s.equalsIgnoreCase(t.getRequiredSkill()))
+                            && (e.getWorkloadHours() + t.getDurationHours()) <= e.getMaxWorkload())
+                    .max(Comparator.comparingDouble(e -> computeScoringProfile(e, t.getRequiredSkill(), t.getDurationHours(), allTasks).getTotalSuitabilityScore()))
+                    .orElse(null);
+
+            row.put("recommendedEmployeeId", best != null ? best.getId() : null);
+            row.put("recommendedEmployeeName", best != null ? best.getName() : null);
+            row.put("recommendedEmployeeAvailable", best != null && best.isAvailable());
+            row.put("recommendedLastAssignedAt", best != null ? best.getLastAssignedAt() : null);
+            out.add(row);
+        }
+        return out;
+    }
+
+    private void logConflictAudit(Integer taskId, String managerId, Integer employeeId, String outcome, String conflictReason) {
+        try {
+            Assignment audit = new Assignment();
+            audit.setTaskId(taskId);
+            audit.setTaskTitle(taskId != null ? "Task #" + taskId : "Centralized Queue");
+            audit.setEmployeeId(employeeId);
+            audit.setEmployeeName(employeeId != null ? "Employee #" + employeeId : "N/A");
+            audit.setAssignmentTime(LocalDateTime.now());
+            audit.setAlgorithm("Centralized Priority Queue Conflict Guard");
+            audit.setOutcome(outcome);
+            audit.setManagerId(managerId);
+            audit.setConflictReason(conflictReason);
+            audit.setReason(conflictReason);
+            assignmentRepository.save(audit);
+        } catch (Exception ignored) {}
     }
 }

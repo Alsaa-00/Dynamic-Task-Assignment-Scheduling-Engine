@@ -4,7 +4,7 @@ echo        STARTING TASKFLOW PLATFORM (SPRING BOOT)
 echo ========================================================
 
 set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-17.0.19.10-hotspot"
-set "PATH=%JAVA_HOME%\bin;%PATH%"
+set "PATH=%JAVA_HOME%\bin;C:\Program Files (x86)\apache-maven-3.10.0\bin;%PATH%"
 
 echo [1/3] Checking Java 17 environment...
 "%JAVA_HOME%\bin\java.exe" -version

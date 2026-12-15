@@ -32,8 +32,14 @@ public class AssignmentController {
     }
 
     @PostMapping("/run")
-    public List<AssignmentResult> runAssignment() {
-        return assignmentService.runAssignment();
+    public List<AssignmentResult> runAssignment(org.springframework.security.core.Authentication auth) {
+        String managerId = (auth != null && auth.getName() != null) ? auth.getName() : "MANAGER";
+        return assignmentService.processCentralizedQueue(managerId);
+    }
+
+    @GetMapping("/queue")
+    public List<Map<String, Object>> getCentralizedQueue() {
+        return assignmentService.getCentralizedQueueSnapshot();
     }
 
     @GetMapping

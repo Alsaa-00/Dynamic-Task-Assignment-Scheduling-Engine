@@ -4,7 +4,16 @@
 //   setAuth('user', 'pwd'); // called after successful login
 //   apiGet('/employees').then(...);
 
-const API_BASE = "http://localhost:8080/api";
+const API_BASE = (() => {
+  if (typeof window !== "undefined" && window.location && window.location.protocol.startsWith("http")) {
+    const port = window.location.port;
+    if (port && !["8080", "8081", "8082"].includes(port)) {
+      return "http://localhost:8080/api";
+    }
+    return `${window.location.origin}/api`;
+  }
+  return "http://localhost:8080/api";
+})();
 
 function setAuth(username, password) {
   const token = btoa(`${username}:${password}`);

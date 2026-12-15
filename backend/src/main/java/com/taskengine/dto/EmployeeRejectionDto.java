@@ -35,8 +35,16 @@ public class EmployeeRejectionDto {
         return rejectionCategory;
     }
 
+    public String getCategory() {
+        return rejectionCategory;
+    }
+
     public void setRejectionCategory(String rejectionCategory) {
         this.rejectionCategory = rejectionCategory;
+    }
+
+    public void setCategory(String category) {
+        this.rejectionCategory = category;
     }
 
     public String getRejectionReason() {

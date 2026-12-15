@@ -108,17 +108,27 @@ public class EmployeeController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Employee addEmployee(@RequestBody Employee employee) {
+        if (employee == null || employee.getName() == null || employee.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Employee name is required.");
+        }
+        employee.setName(employee.getName().trim());
         employee.setId(0);
         if (employee.getEmail() == null || employee.getEmail().isBlank()) {
             employee.setEmail(generateEmail(employee.getName()));
+        } else {
+            employee.setEmail(employee.getEmail().trim().toLowerCase());
         }
         if (employee.getMaxWorkload() <= 0) {
             employee.setMaxWorkload(40);
+        } else if (employee.getMaxWorkload() > 168) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Max workload cannot exceed 168 hours/week.");
         }
         if (employee.getPriority() <= 0) {
             employee.setPriority(1);
         }
         if (employee.getPerformance() <= 0) {
+            employee.setPerformance(5.0);
+        } else if (employee.getPerformance() > 5.0) {
             employee.setPerformance(5.0);
         }
 
@@ -140,10 +150,16 @@ public class EmployeeController {
 
     @PutMapping("/{id}")
     public Employee updateEmployee(@PathVariable int id, @RequestBody Employee updated) {
+        if (updated == null || updated.getName() == null || updated.getName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Employee name is required.");
+        }
+        if (updated.getMaxWorkload() > 168) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Max workload cannot exceed 168 hours/week.");
+        }
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found"));
 
-        employee.setName(updated.getName());
+        employee.setName(updated.getName().trim());
         employee.setRole(updated.getRole());
         if (updated.getSkillProficiencies() != null && !updated.getSkillProficiencies().isEmpty()) {
             employee.setSkillProficiencies(updated.getSkillProficiencies());
@@ -191,6 +207,9 @@ public class EmployeeController {
             Employee saved = employeeRepository.save(employee);
             if (avail) {
                 schedulingService.onEmployeeAvailable(saved);
+                assignmentService.processCentralizedQueue("AUTO_AVAILABILITY");
+            } else {
+                schedulingService.onEmployeeUnavailable(saved, "Staff marked unavailable by manager");
             }
             notificationService.createNotification(null,
                     "Employee availability updated: " + employee.getName() + " is now " + (avail ? "Available" : "Unavailable"),

@@ -44,6 +44,24 @@ public class PreemptionRecord {
     @Column(nullable = false)
     private String status = "PAUSED"; // PAUSED, RESUMED, COMPLETED
 
+    @Column(name = "reassignment_deadline")
+    private LocalDateTime reassignmentDeadline;
+
+    @Column(name = "reassignment_reason")
+    private String reassignmentReason; // TIMEOUT, EMERGENCY, MANUAL
+
+    @Column(name = "reassignment_status")
+    private String reassignmentStatus = "WAITING"; // WAITING, REASSIGNED, RESUMED_ORIGINAL, NO_REPLACEMENT
+
+    @Column(name = "replacement_employee_id")
+    private Integer replacementEmployeeId;
+
+    @Column(name = "replacement_employee_name")
+    private String replacementEmployeeName;
+
+    @Column(name = "reassigned_at")
+    private LocalDateTime reassignedAt;
+
     @Column(name = "saved_remaining_hours")
     private int savedRemainingHours;
 
@@ -118,4 +136,22 @@ public class PreemptionRecord {
 
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+
+    public LocalDateTime getReassignmentDeadline() { return reassignmentDeadline; }
+    public void setReassignmentDeadline(LocalDateTime reassignmentDeadline) { this.reassignmentDeadline = reassignmentDeadline; }
+
+    public String getReassignmentReason() { return reassignmentReason; }
+    public void setReassignmentReason(String reassignmentReason) { this.reassignmentReason = reassignmentReason; }
+
+    public String getReassignmentStatus() { return reassignmentStatus; }
+    public void setReassignmentStatus(String reassignmentStatus) { this.reassignmentStatus = reassignmentStatus; }
+
+    public Integer getReplacementEmployeeId() { return replacementEmployeeId; }
+    public void setReplacementEmployeeId(Integer replacementEmployeeId) { this.replacementEmployeeId = replacementEmployeeId; }
+
+    public String getReplacementEmployeeName() { return replacementEmployeeName; }
+    public void setReplacementEmployeeName(String replacementEmployeeName) { this.replacementEmployeeName = replacementEmployeeName; }
+
+    public LocalDateTime getReassignedAt() { return reassignedAt; }
+    public void setReassignedAt(LocalDateTime reassignedAt) { this.reassignedAt = reassignedAt; }
 }

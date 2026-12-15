@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TaskFlow | Task Assignment &amp; Scheduling Engine</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3.0">
 </head>
 <body>
 
@@ -44,8 +44,11 @@
   <!-- MAIN APP CONTAINER -->
   <div class="app-container" id="app-container">
     
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="window.toggleMobileSidebar(false)"></div>
+
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-header">
         <div class="brand-icon-box">T</div>
         <div class="brand-details">
@@ -63,7 +66,7 @@
 
       <!-- NAVIGATION FOR MANAGER -->
       <nav class="sidebar-nav" id="manager-nav">
-        <div class="nav-section-title">Operations</div>
+        <div class="nav-section-title">Workspace</div>
         <button class="nav-btn active" data-page="manager-dashboard" onclick="window.navigateToPage('manager-dashboard')">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
           <span>Dashboard</span>
@@ -74,22 +77,39 @@
         </button>
         <button class="nav-btn" data-page="manager-tasks" onclick="window.navigateToPage('manager-tasks')">
           <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
-          <span>Tasks Backlog</span>
+          <span>Tasks</span>
         </button>
         <button class="nav-btn" data-page="manager-workforce" onclick="window.navigateToPage('manager-workforce')">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
-          <span>Workforce Monitoring</span>
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <span>Scheduling</span>
+        </button>
+        <button class="nav-btn" data-page="manager-preempted" onclick="window.navigateToPage('manager-preempted')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>Preempted Tasks</span>
+          <span class="nav-badge" id="sidebar-preempted-badge" style="display:none;">0</span>
         </button>
 
-        <div class="nav-section-title">Emergency &amp; History</div>
+        <div class="nav-section-title">Employee Management</div>
         <button class="nav-btn" data-page="manager-emergencies" onclick="window.navigateToPage('manager-emergencies')">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-          <span>Emergency &amp; Reassign</span>
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+          <span>Emergency &amp; Availability</span>
           <span class="nav-badge" id="sidebar-emergencies-badge" style="display:none;">0</span>
         </button>
+
+        <div class="nav-section-title">Analytics</div>
         <button class="nav-btn" data-page="manager-reports" onclick="window.navigateToPage('manager-reports')">
-          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-          <span>Assignment History</span>
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <span>Reports</span>
+        </button>
+        <button class="nav-btn" data-page="manager-history" onclick="window.navigateToPage('manager-history')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          <span>Activity History</span>
+        </button>
+
+        <div class="nav-section-title">System</div>
+        <button class="nav-btn" data-page="manager-settings" onclick="window.navigateToPage('manager-settings')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+          <span>Settings</span>
         </button>
       </nav>
 
@@ -134,6 +154,9 @@
       <!-- TOPBAR -->
       <header class="topbar">
         <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-sidebar-toggle" onclick="window.toggleMobileSidebar()" title="Menu">
+            <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
           <div class="breadcrumbs">
             <span>TASKFLOW</span> / <span class="current" id="breadcrumb-title">DASHBOARD</span>
           </div>
@@ -187,16 +210,22 @@
         <!-- VIEW 1: MANAGER DASHBOARD                      -->
         <!-- ============================================== -->
         <section class="page-view active" id="manager-dashboard-view">
-          <div class="hero-banner">
-            <div class="hero-text">
-              <span class="kicker">INTELLIGENT WORKFORCE ALLOCATION</span>
-              <h2>Heuristic Task Scheduling Engine</h2>
-              <p>Allocate tasks to eligible personnel using the Greedy Minimum Workload Heuristic with capacity constraints, priority sorting, and sequential workload balancing.</p>
+          <div class="page-header">
+            <div class="page-header-text">
+              <div class="console-kicker">OPERATIONS OVERVIEW</div>
+              <h1>TaskFlow Scheduling &amp; Dispatch Console</h1>
+              <p>Real-time workforce capacity, active task execution, and automatic preemption tracking.</p>
             </div>
-            <button class="hero-btn" id="hero-run-assignment-btn" onclick="window.runAutomaticAssignment()">
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              Run Automatic Assignment
-            </button>
+            <div class="header-actions">
+              <button class="btn btn-secondary" onclick="window.openAddTaskModal()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                <span>New Task</span>
+              </button>
+              <button class="btn btn-primary" id="hero-run-assignment-btn" onclick="window.runAutomaticAssignment()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                <span>Run Assignment Engine</span>
+              </button>
+            </div>
           </div>
 
           <!-- PREEMPTION ALERT BANNER -->
@@ -205,124 +234,126 @@
               <span class="preemption-banner-icon">⚡</span>
               <div class="preemption-banner-text">
                 <strong id="preemption-banner-headline">Priority-Based Preemption Event</strong>
-                <p id="preemption-banner-message">High-priority task assigned. Medium-priority task paused and will resume after completion.</p>
+                <p id="preemption-banner-message">High-priority task assigned. Lower-priority task paused and queued for automatic recovery.</p>
               </div>
             </div>
             <button class="preemption-banner-close" id="preemption-banner-close-btn" title="Dismiss">&times;</button>
           </div>
 
-          <!-- 6 KEY DASHBOARD METRICS -->
+          <!-- SECTION A: 6 CLEAN NON-OVERLAPPING WORKFORCE, TASK & EMERGENCY METRICS -->
           <div class="stats-grid-6">
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Total Tasks</span><div class="stat-icon blue">📋</div></div>
-              <div class="stat-val" id="stat-total-tasks">0</div>
-              <div class="stat-subtext" id="stat-sub-tasks">All workspace tasks</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Pending Tasks</span><div class="stat-icon amber">⏳</div></div>
-              <div class="stat-val" id="stat-pending-tasks">0</div>
-              <div class="stat-subtext">Awaiting allocation</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">In Progress</span><div class="stat-icon indigo">⚡</div></div>
-              <div class="stat-val" id="stat-inprogress-tasks">0</div>
-              <div class="stat-subtext">Active execution</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Completed Tasks</span><div class="stat-icon green">✅</div></div>
-              <div class="stat-val" id="stat-completed-tasks">0</div>
-              <div class="stat-subtext">Successfully delivered</div>
-            </div>
-            <div class="stat-card stat-card-clickable" id="card-overdue-tasks" onclick="window.filterTasksByStatus('Overdue')" title="Click to filter Overdue tasks">
-              <div class="stat-card-top"><span class="stat-label">Overdue Tasks</span><div class="stat-icon red">🚨</div></div>
-              <div class="stat-val" id="stat-overdue-tasks" style="color: var(--danger);">0</div>
-              <div class="stat-subtext" style="color: var(--danger); font-weight: 500;">Filter overdue &rarr;</div>
-            </div>
-            <div class="stat-card">
+            <div class="stat-card stat-card-clickable" onclick="window.navigateToPage('manager-employees')" title="View Employees Directory">
               <div class="stat-card-top"><span class="stat-label">Total Employees</span><div class="stat-icon purple">👥</div></div>
-              <div class="stat-val" id="stat-total-employees">0</div>
+              <div class="stat-val monospace" id="stat-total-employees">0</div>
               <div class="stat-subtext" id="stat-sub-employees">0 Available · 0 Busy</div>
             </div>
+            <div class="stat-card stat-card-clickable" onclick="window.filterTasksByStatus('In Progress')" title="View Active Execution Tasks">
+              <div class="stat-card-top"><span class="stat-label">Active Tasks</span><div class="stat-icon indigo">⚡</div></div>
+              <div class="stat-val monospace" id="stat-active-tasks">0</div>
+              <div class="stat-subtext" id="stat-sub-active">0 In Progress · 0 Assigned</div>
+            </div>
+            <div class="stat-card stat-card-clickable" onclick="window.filterTasksByStatus('Pending')" title="View Pending Task Queue">
+              <div class="stat-card-top"><span class="stat-label">Pending Tasks</span><div class="stat-icon amber">⏳</div></div>
+              <div class="stat-val monospace" id="stat-pending-tasks">0</div>
+              <div class="stat-subtext">Awaiting allocation &rarr;</div>
+            </div>
+            <div class="stat-card stat-card-clickable" id="card-paused-tasks" onclick="window.navigateToPage('manager-preempted')" title="Open Preempted Tasks">
+              <div class="stat-card-top"><span class="stat-label">Preempted Tasks</span><div class="stat-icon red">⏸️</div></div>
+              <div class="stat-val monospace" id="stat-paused-tasks">0</div>
+              <div class="stat-subtext" style="color: var(--accent-amber); font-weight: 600;">Reassignment queue &rarr;</div>
+            </div>
+            <div class="stat-card stat-card-clickable" onclick="window.filterTasksByStatus('Completed')" title="View Completed Tasks">
+              <div class="stat-card-top"><span class="stat-label">Completed Tasks</span><div class="stat-icon green">✓</div></div>
+              <div class="stat-val monospace" id="stat-completed-tasks">0</div>
+              <div class="stat-subtext">Finished deliverables</div>
+            </div>
+            <div class="stat-card stat-card-clickable" onclick="window.navigateToPage('manager-emergencies')" title="Open Emergency &amp; Availability">
+              <div class="stat-card-top"><span class="stat-label">Emergency Reports</span><div class="stat-icon red">🚨</div></div>
+              <div class="stat-val monospace" id="stat-emergency-reports">0</div>
+              <div class="stat-subtext" id="stat-sub-emergencies">0 Open · 0 Resolved</div>
+            </div>
           </div>
 
-          <!-- DASHBOARD MIDDLE ROW: TASK STATUS & PRIORITY DISTRIBUTION -->
+          <!-- ROW 1: DISTRIBUTION & WORKLOAD ANALYTICS -->
           <div class="grid-2">
-            <!-- Task Status Overview -->
+            <!-- Task Status & Priority Distribution -->
             <div class="card-panel">
               <div class="card-panel-header">
                 <div>
-                  <h3>Task Status Overview</h3>
-                  <p>Current distribution across lifecycle stages</p>
+                  <h3>Task Status &amp; Priority Distribution</h3>
+                  <p>Live distribution across lifecycle stages and urgency tiers</p>
                 </div>
+                <span class="badge emergency" id="stat-overdue-pill" style="cursor:pointer;" onclick="window.filterTasksByStatus('Overdue')">
+                  <span id="stat-overdue-tasks">0</span> Overdue
+                </span>
               </div>
               <div class="card-panel-body">
-                <div id="task-status-overview-box">
-                  <!-- Rendered dynamically -->
+                <div id="task-status-overview-box" style="margin-bottom: 18px;"></div>
+                <div style="border-top: 1px solid var(--border-light); padding-top: 14px;">
+                  <div style="font-size: 11px; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px;">Active Backlog by Priority</div>
+                  <div id="priority-distribution-box"></div>
                 </div>
               </div>
             </div>
 
-            <!-- Priority Distribution -->
+            <!-- Employee Workload Distribution -->
             <div class="card-panel">
               <div class="card-panel-header">
                 <div>
-                  <h3>Priority Distribution</h3>
-                  <p>Task volume categorized by operational urgency</p>
+                  <h3>Employee Workload Distribution</h3>
+                  <p>Real-time capacity utilization across active personnel</p>
                 </div>
+                <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-employees')">Directory &rarr;</button>
               </div>
-              <div class="card-panel-body">
-                <div id="priority-distribution-box">
-                  <!-- Rendered dynamically -->
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- EMPLOYEE WORKLOAD OVERVIEW -->
-          <div class="card-panel" style="margin-top: 20px;">
-            <div class="card-panel-header">
-              <div>
-                <h3>Employee Workload Overview</h3>
-                <p>Personnel capacity, skill proficiency, and active task load</p>
-              </div>
-              <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-employees')">Manage All &rarr;</button>
-            </div>
-            <div class="card-panel-body" style="padding: 0;">
-              <div class="table-responsive">
-                <table class="custom-table">
-                  <thead>
-                    <tr>
-                      <th>Employee</th>
-                      <th>Role</th>
-                      <th>Skills &amp; Proficiencies</th>
-                      <th>Status</th>
-                      <th>Active Tasks</th>
-                      <th>Workload Capacity</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dashboard-employee-workload-tbody">
-                    <!-- Rendered dynamically -->
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- RECENT ACTIVITY & ALERTS ROW -->
-          <div class="grid-2" style="margin-top: 20px;">
-            <div class="card-panel">
-              <div class="card-panel-header">
-                <div>
-                  <h3>Recent Task Activity</h3>
-                  <p>Automated allocation decisions &amp; updates</p>
-                </div>
-                <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-reports')">View History &rarr;</button>
+              <div style="padding: 10px 18px; border-bottom: 1px solid var(--border-light); display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="dashboard-emp-search-input" class="form-control-compact" style="flex:1; min-width:140px; height:32px; font-size:12px;" placeholder="Filter employee or skill...">
+                <select id="dashboard-emp-avail-filter" class="form-control-compact" style="height:32px; font-size:12px;">
+                  <option value="ALL">All Staff</option>
+                  <option value="AVAILABLE">Available</option>
+                  <option value="BUSY">Active Load</option>
+                  <option value="UNAVAILABLE">Unavailable</option>
+                </select>
+                <select id="dashboard-emp-sort-select" class="form-control-compact" style="height:32px; font-size:12px;">
+                  <option value="highest-load">Highest Load</option>
+                  <option value="lowest-load">Most Headroom</option>
+                  <option value="name">Name (A-Z)</option>
+                </select>
               </div>
               <div class="card-panel-body" style="padding: 0;">
                 <div class="table-responsive">
                   <table class="custom-table">
                     <thead>
-                      <tr><th>Task</th><th>Assigned To</th><th>Load Delta</th><th>Outcome</th></tr>
+                      <tr>
+                        <th>Employee</th>
+                        <th>Skills</th>
+                        <th>Active</th>
+                        <th>Capacity Utilization</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-employee-workload-tbody">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ROW 2: ASSIGNMENT ACTIVITY & UPCOMING DEADLINES / ALERTS -->
+          <div class="grid-2" style="margin-top: 20px;">
+            <div class="card-panel">
+              <div class="card-panel-header">
+                <div>
+                  <h3>Assignment &amp; Reassignment Activity</h3>
+                  <p>Recent task allocations, preemptions, and automated transfers</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-history')">Activity History &rarr;</button>
+              </div>
+              <div class="card-panel-body" style="padding: 0;">
+                <div class="table-responsive">
+                  <table class="custom-table">
+                    <thead>
+                      <tr><th>Task</th><th>Employee Transition</th><th>Load Delta</th><th>Outcome</th></tr>
                     </thead>
                     <tbody id="dashboard-recent-assignments">
                       <!-- Rendered dynamically -->
@@ -335,84 +366,18 @@
             <div class="card-panel">
               <div class="card-panel-header">
                 <div>
-                  <h3>Workforce &amp; Deadline Alerts</h3>
-                  <p>Unassigned task notices &amp; personnel reports</p>
+                  <h3>Upcoming Deadlines &amp; Alerts</h3>
+                  <p>Overdue tasks, near-term deadlines, and emergency notices</p>
                 </div>
-                <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-emergencies')">Review All &rarr;</button>
+                <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-tasks')">All Tasks &rarr;</button>
               </div>
               <div class="card-panel-body" style="padding: 0;">
                 <div class="table-responsive">
                   <table class="custom-table">
                     <thead>
-                      <tr><th>Type</th><th>Message / Employee</th><th>Time</th><th>Action</th></tr>
+                      <tr><th>Type</th><th>Task / Employee</th><th>Deadline / Time</th><th>Action</th></tr>
                     </thead>
                     <tbody id="dashboard-alerts-table">
-                      <!-- Rendered dynamically -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- PREEMPTIVE SCHEDULING MONITOR -->
-          <div class="card-panel" style="margin-top: 24px;">
-            <div class="card-panel-header">
-              <div>
-                <h3>Priority-Based Preemptive Scheduling Monitor</h3>
-                <p>Real-time tracking of executing tasks, paused lower-priority tasks, and preemption audit trail</p>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <span class="priority-tag priority-critical">Critical</span>
-                <span class="priority-tag priority-high">High</span>
-                <span class="priority-tag priority-medium">Medium</span>
-                <span class="priority-tag priority-low">Low</span>
-              </div>
-            </div>
-            <div class="card-panel-body">
-              <div class="grid-2">
-                <!-- Currently Executing Tasks -->
-                <div>
-                  <h4 style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                    <span>⚡ Currently Executing Tasks</span>
-                    <span class="badge inprogress" id="count-executing-tasks" style="font-size: 11px;">0</span>
-                  </h4>
-                  <div id="dashboard-executing-tasks-list" class="preemption-monitor-grid" style="grid-template-columns: 1fr;">
-                    <!-- Rendered dynamically -->
-                  </div>
-                </div>
-
-                <!-- Paused Tasks (Preempted) -->
-                <div>
-                  <h4 style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                    <span>⏸️ Paused Tasks (Preempted by Higher Priority)</span>
-                    <span class="badge paused" id="count-paused-tasks" style="font-size: 11px;">0</span>
-                  </h4>
-                  <div id="dashboard-paused-tasks-list" class="preemption-monitor-grid" style="grid-template-columns: 1fr;">
-                    <!-- Rendered dynamically -->
-                  </div>
-                </div>
-              </div>
-
-              <!-- Preemption Audit Trail Log -->
-              <div style="margin-top: 24px;">
-                <h4 style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 10px;">
-                  📜 Preemption &amp; Auto-Resume History Log
-                </h4>
-                <div class="table-responsive">
-                  <table class="custom-table">
-                    <thead>
-                      <tr>
-                        <th>Preempted At</th>
-                        <th>Higher Priority Task</th>
-                        <th>Preempted Task</th>
-                        <th>Employee</th>
-                        <th>Status</th>
-                        <th>Saved Progress</th>
-                        <th>Reason / Scheduling Result</th>
-                      </tr>
-                    </thead>
-                    <tbody id="dashboard-preemption-history-tbody">
                       <!-- Rendered dynamically -->
                     </tbody>
                   </table>
@@ -428,8 +393,9 @@
         <section class="page-view" id="manager-employees-view">
           <div class="page-header">
             <div class="page-header-text">
-              <h1>Employee Directory</h1>
-              <p>Manage personnel profiles, skills inventory, availability, and active workload.</p>
+              <div class="console-kicker">WORKFORCE DIRECTORY</div>
+              <h1>Employee Management</h1>
+              <p>Manage personnel profiles, technical skill proficiencies, capacity headroom, reliability, and active tasks.</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="bulk-import-emp-btn">
@@ -446,7 +412,7 @@
           <div class="filter-toolbar">
             <div class="search-input-box">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              <input type="text" id="employee-search-input" placeholder="Search by name, role, email, or skill...">
+              <input type="text" id="employee-search-input" placeholder="Search by ID, name, role, email, or skill...">
             </div>
             <select class="select-filter" id="employee-skill-filter">
               <option value="all">All Skills</option>
@@ -456,11 +422,38 @@
               <option value="true">Available</option>
               <option value="false">Unavailable</option>
             </select>
+            <select class="select-filter" id="employee-workload-filter" onchange="window.renderEmployeesPage()">
+              <option value="all">All Workloads</option>
+              <option value="UNDER_50">Underutilized (&lt;50%)</option>
+              <option value="OPTIMAL">Optimal (50% - 85%)</option>
+              <option value="HIGH">Near/At Capacity (&ge;85%)</option>
+            </select>
           </div>
 
-          <div class="employee-cards-grid" id="employees-grid-container">
-            <!-- Rendered dynamically -->
+          <div class="card-panel">
+            <div class="card-panel-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name &amp; Designation</th>
+                      <th>Skills &amp; Proficiency</th>
+                      <th>Workload / Max Capacity</th>
+                      <th>Availability</th>
+                      <th>Reliability</th>
+                      <th>Active Tasks</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employees-table-body">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
+          <div id="employees-grid-container" style="display:none;"></div>
         </section>
 
         <!-- ============================================== -->
@@ -469,8 +462,9 @@
         <section class="page-view" id="manager-tasks-view">
           <div class="page-header">
             <div class="page-header-text">
+              <div class="console-kicker">BACKLOG &amp; PIPELINE</div>
               <h1>Task Management</h1>
-              <p>Create, filter, organize, and trigger heuristic automatic assignments for all tasks.</p>
+              <p>Create, validate, prioritize, monitor SLA aging, and dispatch tasks across teams.</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="bulk-import-tasks-btn">
@@ -492,18 +486,28 @@
             </div>
           </div>
 
+          <!-- Quick Status View Tabs -->
+          <div class="tab-bar" id="tasks-status-tabs">
+            <button type="button" class="tab-btn active" onclick="window.setTaskQuickTab('all', this)">All Tasks <span class="tab-count-pill" id="tab-count-all">0</span></button>
+            <button type="button" class="tab-btn" onclick="window.setTaskQuickTab('Pending', this)">Pending Queue (Aging) <span class="tab-count-pill" id="tab-count-pending">0</span></button>
+            <button type="button" class="tab-btn" onclick="window.setTaskQuickTab('ACTIVE', this)">Active Execution <span class="tab-count-pill" id="tab-count-active">0</span></button>
+            <button type="button" class="tab-btn" onclick="window.setTaskQuickTab('Paused', this)">Preempted <span class="tab-count-pill" id="tab-count-paused">0</span></button>
+            <button type="button" class="tab-btn" onclick="window.setTaskQuickTab('Completed', this)">Completed <span class="tab-count-pill" id="tab-count-completed">0</span></button>
+          </div>
+
           <div class="filter-toolbar">
             <div class="search-input-box">
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-              <input type="text" id="task-search-input" placeholder="Search tasks by title, skill, description, or assigned person...">
+              <input type="text" id="task-search-input" placeholder="Search tasks by ID, title, skill, description, or assignee...">
             </div>
             <select class="select-filter" id="task-status-filter">
               <option value="all">All Statuses</option>
               <option value="Pending">Pending</option>
+              <option value="Assigned">Assigned</option>
               <option value="In Progress">In Progress</option>
+              <option value="Paused">Preempted / Paused</option>
               <option value="Completed">Completed</option>
               <option value="Overdue">Overdue</option>
-              <option value="Paused">Paused</option>
               <option value="Unassigned">Unassigned</option>
             </select>
             <select class="select-filter" id="task-priority-filter">
@@ -516,39 +520,177 @@
             <select class="select-filter" id="task-skill-filter">
               <option value="all">All Skills</option>
             </select>
+            <select class="select-filter" id="task-sort-select" onchange="window.renderTasksPage()">
+              <option value="priority">Sort: Priority Level</option>
+              <option value="aging">Sort: Priority Aging Score</option>
+              <option value="deadline">Sort: Earliest Deadline</option>
+              <option value="newest">Sort: Latest Created</option>
+            </select>
           </div>
 
           <div class="card-panel">
-            <div class="table-responsive">
-              <table class="custom-table">
-                <thead>
-                  <tr>
-                    <th>Task ID</th>
-                    <th>Name</th>
-                    <th>Assigned Employee</th>
-                    <th>Priority</th>
-                    <th>Deadline &amp; Risk</th>
-                    <th>Estimated Duration</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="tasks-table-body">
-                  <!-- Rendered dynamically -->
-                </tbody>
-              </table>
+            <div class="card-panel-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Task ID</th>
+                      <th>Title &amp; Skill</th>
+                      <th>Priority</th>
+                      <th>Est. / Rem.</th>
+                      <th>Progress</th>
+                      <th>Deadline &amp; Aging</th>
+                      <th>Assigned Employee</th>
+                      <th>Status</th>
+                      <th style="text-align:right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasks-table-body">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
 
         <!-- ============================================== -->
-        <!-- VIEW 4: WORKFORCE MONITORING                   -->
+        <!-- VIEW 3B: ASSIGNMENT ENGINE CONSOLE             -->
         <!-- ============================================== -->
-        <section class="page-view" id="manager-workforce-view">
+        <section class="page-view" id="manager-assignment-view">
+          <div class="tab-bar">
+            <button type="button" class="tab-btn" onclick="window.navigateToPage('manager-workforce')">Workforce Capacity</button>
+            <button type="button" class="tab-btn active" onclick="window.navigateToPage('manager-assignment')">Assignment Engine</button>
+            <button type="button" class="tab-btn" onclick="window.navigateToPage('manager-emergencies')">Emergency Incidents</button>
+          </div>
           <div class="page-header">
             <div class="page-header-text">
-              <h1>Workforce Capacity &amp; Utilization</h1>
-              <p>Distinguish employee availability from active workload; monitor capacity thresholds and bottlenecks.</p>
+              <div class="console-kicker">INTELLIGENT ALLOCATION SYSTEM</div>
+              <h1>Multi-Criteria Assignment Engine</h1>
+              <p>Automated task allocation with hard constraint validation, dynamic soft scoring, and sequential workload balancing.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" onclick="window.navigateToPage('manager-settings')">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                Engine Configuration
+              </button>
+              <button class="btn btn-primary" id="assignment-page-run-btn" onclick="window.runAutomaticAssignment()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                Execute Assignment Engine
+              </button>
+            </div>
+          </div>
+
+          <!-- Engine Status Strip -->
+          <div class="config-meta-strip">
+            <div class="meta-item">
+              <span class="meta-label">ALGORITHM</span>
+              <span class="meta-val monospace text-success">Greedy Multi-Criteria Heuristic</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">HARD CONSTRAINTS</span>
+              <span class="meta-val monospace">Skill · Availability · Capacity · Deadline</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">ACTIVE WEIGHTS</span>
+              <span class="meta-val monospace" id="engine-active-weights-text">Skill: 40% · Load: 30% · Avail: 20% · Rel: 10%</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">PENDING TASKS IN QUEUE</span>
+              <span class="meta-val monospace" id="engine-queue-count" style="color: var(--accent-amber-bright);">0 tasks</span>
+            </div>
+          </div>
+
+          <!-- Quick Stats Row -->
+          <div class="stats-row" style="margin-top: 16px;">
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Tasks Pending Allocation</span><div class="stat-icon amber">⏳</div></div>
+              <div class="stat-val monospace" id="engine-stat-pending">0</div>
+              <div class="stat-subtext">Awaiting candidate evaluation</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Available Personnel</span><div class="stat-icon green">👥</div></div>
+              <div class="stat-val monospace" id="engine-stat-avail-emp">0</div>
+              <div class="stat-subtext">Ready for task intake</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Last Execution Total</span><div class="stat-icon indigo">📊</div></div>
+              <div class="stat-val monospace" id="engine-stat-last-total">0</div>
+              <div class="stat-subtext">Tasks processed in last run</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Last Run Assigned</span><div class="stat-icon green">🎯</div></div>
+              <div class="stat-val monospace" id="engine-stat-last-assigned">0</div>
+              <div class="stat-subtext">Successfully allocated</div>
+            </div>
+          </div>
+
+          <!-- Pending Tasks Queue Table -->
+          <div class="card-panel" style="margin-top: 20px;">
+            <div class="card-panel-header">
+              <div>
+                <h3>Pending Tasks Queue</h3>
+                <p>Tasks awaiting assignment by the Greedy Heuristic Engine</p>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="window.navigateToPage('manager-tasks')">View Backlog &rarr;</button>
+            </div>
+            <div class="card-panel-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Task ID</th>
+                      <th>Title</th>
+                      <th>Required Skill</th>
+                      <th>Priority</th>
+                      <th>Duration</th>
+                      <th>Deadline</th>
+                      <th>Risk Indicator</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="engine-pending-tasks-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Latest Execution Decision Breakdown -->
+          <div class="card-panel" style="margin-top: 20px;">
+            <div class="card-panel-header">
+              <div>
+                <h3>Latest Assignment Decisions &amp; Score Breakdowns</h3>
+                <p>Detailed candidate rankings, suitability scores, and rejection diagnostics</p>
+              </div>
+              <button class="btn btn-sm btn-secondary" id="engine-view-modal-btn">Open Decision Modal &rarr;</button>
+            </div>
+            <div class="card-panel-body" style="padding: 20px;">
+              <div id="engine-latest-results-container">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 4: WORKFORCE MONITORING / SCHEDULING      -->
+        <!-- ============================================== -->
+        <section class="page-view" id="manager-workforce-view">
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" onclick="window.navigateToPage('manager-workforce')">Workforce Capacity</button>
+            <button type="button" class="tab-btn" onclick="window.navigateToPage('manager-assignment')">Assignment Engine</button>
+            <button type="button" class="tab-btn" onclick="window.navigateToPage('manager-emergencies')">Emergency Incidents</button>
+          </div>
+          <div class="page-header">
+            <div class="page-header-text">
+              <div class="console-kicker">SCHEDULING &amp; CAPACITY</div>
+              <h1>Workforce Capacity &amp; Preemptive Scheduling</h1>
+              <p>Monitor live staff availability, active executing load, capacity limits, and priority-based preemption.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="window.runAutomaticAssignment()">Run Assignment Engine</button>
             </div>
           </div>
 
@@ -607,21 +749,147 @@
         </section>
 
         <!-- ============================================== -->
+        <!-- VIEW: PREEMPTED TASKS & REASSIGNMENT           -->
+        <!-- ============================================== -->
+        <section class="page-view" id="manager-preempted-view">
+          <div class="page-header">
+            <div class="page-header-text">
+              <div class="console-kicker">PREEMPTIVE OPERATIONS</div>
+              <h1>Preempted Tasks &amp; Automatic Reassignment</h1>
+              <p>Monitor paused tasks with live waiting countdown timers, track preemption checkpoints, and manage automatic or manual replacement dispatches.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" onclick="window.fetchPreemptedQueue(true)">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                <span>Refresh Queue</span>
+              </button>
+              <button class="btn btn-secondary" onclick="window.navigateToPage('manager-settings')">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg>
+                <span>Configure Timer (<span id="preempted-configured-timeout">30</span>m)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section: 4 Status Metric Cards -->
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Waiting Timer Active</span><div class="stat-icon orange">⏱️</div></div>
+              <div class="stat-val monospace" id="preempted-stat-waiting">0</div>
+              <div class="stat-subtext">Awaiting timeout expiration</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Auto-Reassigned Tasks</span><div class="stat-icon green">🔄</div></div>
+              <div class="stat-val monospace text-success" id="preempted-stat-reassigned">0</div>
+              <div class="stat-subtext">Rerouted with saved progress</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Resumed with Original</span><div class="stat-icon blue">▶️</div></div>
+              <div class="stat-val monospace text-primary" id="preempted-stat-resumed">0</div>
+              <div class="stat-subtext">Original staff resumed upon completion</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Pending Replacement</span><div class="stat-icon red">⚠️</div></div>
+              <div class="stat-val monospace text-danger" id="preempted-stat-failed">0</div>
+              <div class="stat-subtext">No eligible candidate found</div>
+            </div>
+          </div>
+
+          <!-- Preempted Tasks Queue Table Panel -->
+          <div class="card-panel">
+            <div class="card-panel-header" style="flex-wrap: wrap; gap: 12px;">
+              <div>
+                <h3>Preempted Tasks Backlog &amp; Real-Time Countdown</h3>
+                <p>Tasks paused due to higher-priority preemption, awaiting automatic or manual reassignment.</p>
+              </div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="preempted-search-input" class="form-control-compact" placeholder="Search task, employee, skill..." style="width: 220px;" oninput="window.filterPreemptedTable()">
+                <select id="preempted-filter-status" class="form-control-compact" onchange="window.filterPreemptedTable()">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Waiting to Resume">Waiting to Resume</option>
+                  <option value="Awaiting Reassignment">Awaiting Reassignment</option>
+                  <option value="Reassignment in Progress">Reassignment in Progress</option>
+                  <option value="Reassigned">Reassigned</option>
+                  <option value="Resumed">Resumed</option>
+                </select>
+                <select id="preempted-filter-priority" class="form-control-compact" onchange="window.filterPreemptedTable()">
+                  <option value="ALL">All Priorities</option>
+                  <option value="CRITICAL">Critical</option>
+                  <option value="HIGH">High</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="LOW">Low</option>
+                </select>
+                <select id="preempted-filter-reason" class="form-control-compact" onchange="window.filterPreemptedTable()">
+                  <option value="ALL">All Reasons</option>
+                  <option value="TIMEOUT">Timeout Expiration</option>
+                  <option value="EMERGENCY">Emergency</option>
+                  <option value="MANUAL">Manual Pause</option>
+                </select>
+                <select id="preempted-sort-select" class="form-control-compact" onchange="window.filterPreemptedTable()">
+                  <option value="countdown">Sort: Countdown</option>
+                  <option value="waiting">Sort: Longest Waiting</option>
+                  <option value="priority">Sort: Priority</option>
+                  <option value="lastAction">Sort: Last Action</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-panel-body">
+              <div class="table-responsive">
+                <table class="custom-table" id="preempted-queue-table">
+                  <thead>
+                    <tr>
+                      <th>Task</th>
+                      <th>Original Employee</th>
+                      <th>Priority</th>
+                      <th>Progress Checkpoint</th>
+                      <th>Remaining</th>
+                      <th>Waiting / Checkpoint</th>
+                      <th>Countdown</th>
+                      <th>Status</th>
+                      <th>Replacement &amp; Last Action</th>
+                      <th>Reason</th>
+                      <th style="text-align: right;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="preempted-queue-tbody">
+                    <!-- Populated dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
         <!-- VIEW 5: EMERGENCY & REASSIGNMENT               -->
         <!-- ============================================== -->
         <section class="page-view" id="manager-emergencies-view">
           <div class="page-header">
             <div class="page-header-text">
-              <h1>Emergency Center &amp; Task Reassignment</h1>
-              <p>Review employee-submitted emergency reports, acknowledge incidents, and intelligently reassign affected tasks.</p>
+              <div class="console-kicker">EMPLOYEE MANAGEMENT</div>
+              <h1>Emergency &amp; Availability Management</h1>
+              <p>Review employee emergency reports, track availability and affected tasks, inspect checkpoints, and manage reassignments.</p>
             </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="search-input-box">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <input type="text" id="emergency-search-input" placeholder="Search by employee ID, name, or reason..." oninput="window.renderManagerEmergencies()">
+            </div>
+            <select class="select-filter" id="emergency-status-filter" onchange="window.renderManagerEmergencies()">
+              <option value="ALL">All Statuses</option>
+              <option value="OPEN">OPEN</option>
+              <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+            <input type="date" class="select-filter" id="emergency-date-filter" onchange="window.renderManagerEmergencies()" title="Filter by report date">
           </div>
 
           <div class="card-panel">
             <div class="card-panel-header">
               <div>
-                <h3>Personnel Emergency Reports</h3>
-                <p>Submissions requiring manager acknowledgment or reassignment intervention</p>
+                <h3>Personnel Emergency Reports &amp; Reassignment Impact</h3>
+                <p>Immediate or grace-timer emergency handling with checkpoint preservation</p>
               </div>
             </div>
             <div class="card-panel-body" style="padding: 0;">
@@ -629,15 +897,15 @@
                 <table class="custom-table">
                   <thead>
                     <tr>
-                      <th>ID</th>
-                      <th>Employee</th>
-                      <th>Emergency Type</th>
-                      <th>Affected Task</th>
-                      <th>Description</th>
-                      <th>Expected Duration</th>
+                      <th>Report &amp; Employee</th>
+                      <th>Reason Category</th>
+                      <th>Availability &amp; Expected Return</th>
+                      <th>Affected Tasks &amp; Checkpoints</th>
+                      <th>Reassignment &amp; Replacement</th>
+                      <th>Manager Remarks</th>
                       <th>Submitted</th>
                       <th>Status</th>
-                      <th>Actions</th>
+                      <th style="text-align:right;">Actions</th>
                     </tr>
                   </thead>
                   <tbody id="emergencies-table-body">
@@ -650,61 +918,131 @@
         </section>
 
         <!-- ============================================== -->
-        <!-- VIEW 6: REPORTS & ASSIGNMENT HISTORY           -->
+        <!-- VIEW 6: REPORTS & EXPORT CONSOLE               -->
         <!-- ============================================== -->
         <section class="page-view" id="manager-reports-view">
           <div class="page-header">
             <div class="page-header-text">
-              <h1>Assignment History &amp; Analytical Reports</h1>
-              <p>Permanent audit trail of every heuristic run, sequential workload before/after, and exportable logs.</p>
+              <div class="console-kicker">OPERATIONAL AUDIT &amp; ANALYTICS</div>
+              <h1>Operations &amp; Dispatch Reporting</h1>
+              <p>Filter comprehensive system logs, track workforce capacity analytics, and generate compliant printable PDF documents.</p>
             </div>
             <div class="header-actions">
               <button class="btn btn-secondary" id="export-history-csv-btn">
-                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                Export History to CSV
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                Export CSV
+              </button>
+              <button class="btn btn-secondary" id="print-report-btn" onclick="window.print()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                Print Report
+              </button>
+              <button class="btn btn-primary" id="download-official-pdf-btn">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                Download Official PDF
               </button>
             </div>
           </div>
 
-          <div class="stats-row">
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Total Assignments Run</span><div class="stat-icon indigo">📊</div></div>
-              <div class="stat-val" id="report-total-assignments">0</div>
-              <div class="stat-subtext">Algorithm operations logged</div>
+          <!-- Report Filter Controls Bar -->
+          <div class="report-filter-bar">
+            <div class="filter-col">
+              <label for="report-type-select">REPORT TYPE</label>
+              <select id="report-type-select" class="form-control-compact">
+                <option value="HISTORY" selected>Assignment &amp; Dispatch History</option>
+                <option value="REASSIGNMENT">Reassignment History (Timeout / Emergency)</option>
+                <option value="PREEMPTION">Preemption &amp; Resumption History</option>
+                <option value="WORKFORCE">Employee-Wise Task Allocation</option>
+                <option value="WORKLOAD">Workforce Workload &amp; Capacity</option>
+                <option value="COMPLETION">Task Completion Reports</option>
+                <option value="PENDING">Pending Task Reports</option>
+                <option value="OVERDUE">Overdue Task Reports</option>
+                <option value="PRIORITY">Priority-Wise Distribution</option>
+                <option value="INCIDENTS">Emergency Incidents Report</option>
+                <option value="SUMMARY">Executive Summary Report</option>
+              </select>
             </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Assignment Success Rate</span><div class="stat-icon green">🎯</div></div>
-              <div class="stat-val" id="report-success-rate">0%</div>
-              <div class="stat-subtext">Successfully assigned tasks</div>
+            <div class="filter-col">
+              <label for="report-status-filter">STATUS</label>
+              <select id="report-status-filter" class="form-control-compact">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Assigned">Assigned</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Paused">Paused</option>
+                <option value="Completed">Completed</option>
+                <option value="Unassigned">Unassigned</option>
+              </select>
             </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Reassignment Events</span><div class="stat-icon amber">🔄</div></div>
-              <div class="stat-val" id="report-reassignment-count">0</div>
-              <div class="stat-subtext">Manual / emergency transfers</div>
+            <div class="filter-col">
+              <label for="report-priority-filter">PRIORITY</label>
+              <select id="report-priority-filter" class="form-control-compact">
+                <option value="ALL">All Priorities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
             </div>
-            <div class="stat-card">
-              <div class="stat-card-top"><span class="stat-label">Average Utilization</span><div class="stat-icon purple">📈</div></div>
-              <div class="stat-val" id="report-avg-utilization">0%</div>
-              <div class="stat-subtext">Across active workforce</div>
+            <div class="filter-col">
+              <label for="report-employee-filter">EMPLOYEE</label>
+              <select id="report-employee-filter" class="form-control-compact">
+                <option value="ALL">All Personnel</option>
+              </select>
+            </div>
+            <div class="filter-col" style="min-width: 140px;">
+              <label for="report-start-date">START DATE</label>
+              <input type="date" id="report-start-date" class="form-control-compact">
+            </div>
+            <div class="filter-col" style="min-width: 140px;">
+              <label for="report-end-date">END DATE</label>
+              <input type="date" id="report-end-date" class="form-control-compact">
+            </div>
+            <div class="filter-col-btn" style="display: flex; gap: 8px;">
+              <button class="btn btn-primary" id="apply-report-filters-btn" style="height: 38px;">Apply Filters</button>
+              <button class="btn btn-secondary" id="reset-report-filters-btn" style="height: 38px;">Reset Filters</button>
             </div>
           </div>
 
-          <div class="card-panel">
+          <div class="stats-row" style="margin-top: 16px;">
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Total Assignments Run</span><div class="stat-icon indigo">📊</div></div>
+              <div class="stat-val monospace" id="report-total-assignments">0</div>
+              <div class="stat-subtext">Heuristic operations logged</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Assignment Success Rate</span><div class="stat-icon green">🎯</div></div>
+              <div class="stat-val monospace" id="report-success-rate">0%</div>
+              <div class="stat-subtext">Optimal allocations achieved</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Reassignment Events</span><div class="stat-icon amber">🔄</div></div>
+              <div class="stat-val monospace" id="report-reassignment-count">0</div>
+              <div class="stat-subtext">Manual / emergency reroutes</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-top"><span class="stat-label">Average Utilization</span><div class="stat-icon purple">📈</div></div>
+              <div class="stat-val monospace" id="report-avg-utilization">0%</div>
+              <div class="stat-subtext">Across active workforce pool</div>
+            </div>
+          </div>
+
+          <div class="card-panel" style="margin-top: 20px;">
             <div class="card-panel-header">
               <div>
-                <h3>Assignment Audit Log</h3>
-                <p>Complete execution history of the Greedy Minimum Workload Heuristic</p>
+                <h3 id="report-preview-table-title">Live Report Preview: Assignment Audit Log</h3>
+                <p id="report-preview-table-subtitle">Official dispatch and scheduling audit records filtered for export</p>
               </div>
+              <span class="telemetry-pill" id="report-row-count-badge">0 RECORDS</span>
             </div>
             <div class="card-panel-body" style="padding: 0;">
               <div class="table-responsive">
-                <table class="custom-table">
-                  <thead>
+                <table class="custom-table" id="report-preview-table">
+                  <thead id="report-table-head">
                     <tr>
                       <th>Time</th>
                       <th>Task Title</th>
                       <th>Employee</th>
-                      <th>Workload Before &rarr; After</th>
+                      <th>Workload Delta</th>
                       <th>Algorithm</th>
                       <th>Outcome</th>
                       <th>Reason / Detail</th>
@@ -714,6 +1052,376 @@
                     <!-- Rendered dynamically -->
                   </tbody>
                 </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 6B: ACTIVITY & AUDIT HISTORY              -->
+        <!-- ============================================== -->
+        <section class="page-view" id="manager-history-view">
+          <div class="page-header">
+            <div class="page-header-text">
+              <div class="console-kicker">AUDIT TRAIL</div>
+              <h1>Activity &amp; Ownership History</h1>
+              <p>Complete chronological audit log of assignments, preemptions, automatic reassignments, and status transitions.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" onclick="window.navigateToPage('manager-reports')">Open Reports &amp; Exports &rarr;</button>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="search-input-box">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              <input type="text" id="activity-search-input" placeholder="Search by task ID, title, employee, or reason..." oninput="window.renderActivityHistoryPage()">
+            </div>
+            <select class="select-filter" id="activity-outcome-filter" onchange="window.renderActivityHistoryPage()">
+              <option value="ALL">All Transitions</option>
+              <option value="SUCCESS">Assigned</option>
+              <option value="PREEMPTED">Preempted</option>
+              <option value="REASSIGNED">Reassigned</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="FAILED">Failed / Unassigned</option>
+            </select>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-panel-body" style="padding: 0;">
+              <div class="table-responsive">
+                <table class="custom-table">
+                  <thead>
+                    <tr>
+                      <th>Task ID</th>
+                      <th>Task Title</th>
+                      <th>Previous Employee</th>
+                      <th>New Employee</th>
+                      <th>Prev. Progress</th>
+                      <th>Status Transition</th>
+                      <th>Reason</th>
+                      <th>Timestamp</th>
+                    </tr>
+                  </thead>
+                  <tbody id="activity-history-tbody">
+                    <!-- Rendered dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- VIEW 7: SETTINGS / HEURISTIC WEIGHT CONFIG     -->
+        <!-- ============================================== -->
+        <section class="page-view" id="manager-settings-view">
+          <div class="page-header">
+            <div class="page-header-text">
+              <div class="console-kicker">ENGINE CALIBRATION</div>
+              <h1>Assignment Engine Configuration</h1>
+              <p>Configure dynamic heuristic soft-criterion weights governing multi-criteria personnel selection.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-secondary" id="config-reset-defaults-btn">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                Restore Defaults (40/30/20/10)
+              </button>
+              <button class="btn btn-secondary" id="config-preview-btn">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                Preview Changes
+              </button>
+              <button class="btn btn-primary" id="config-save-btn">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                Save Configuration
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuration Metadata Telemetry Strip -->
+          <div class="config-meta-strip">
+            <div class="meta-item">
+              <span class="meta-label">PERSISTENCE STATE</span>
+              <span class="meta-val monospace text-success" id="config-status-badge">● PERSISTED &amp; ACTIVE</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">LAST UPDATED</span>
+              <span class="meta-val monospace" id="config-last-updated">System Initialization</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">CONFIGURED BY</span>
+              <span class="meta-val monospace" id="config-updated-by">system</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">TOTAL ALLOCATED WEIGHT</span>
+              <span class="meta-val monospace font-bold" id="config-total-weight-badge" style="color: var(--accent-lime-bright);">100% (BALANCED)</span>
+            </div>
+          </div>
+
+          <!-- Visual Weight Distribution Bar -->
+          <div class="card-panel" style="margin-top: 18px;">
+            <div class="card-panel-header">
+              <div>
+                <h3>Visual Weight Distribution Meter</h3>
+                <p>Proportional allocation across the 4 heuristic criteria (Must sum to exactly 100%)</p>
+              </div>
+              <div id="config-validation-alert" class="config-val-pill valid">TOTAL: 100% (VALID)</div>
+            </div>
+            <div class="card-panel-body">
+              <div class="distribution-meter-bar" id="config-dist-bar">
+                <div class="dist-segment dist-skill" id="config-dist-skill" style="width: 40%;" title="Skill Match: 40%">
+                  <span>Skill 40%</span>
+                </div>
+                <div class="dist-segment dist-workload" id="config-dist-workload" style="width: 30%;" title="Workload Balance: 30%">
+                  <span>Workload 30%</span>
+                </div>
+                <div class="dist-segment dist-avail" id="config-dist-avail" style="width: 20%;" title="Availability: 20%">
+                  <span>Availability 20%</span>
+                </div>
+                <div class="dist-segment dist-rel" id="config-dist-rel" style="width: 10%;" title="Reliability: 10%">
+                  <span>Reliability 10%</span>
+                </div>
+              </div>
+              <div class="distribution-legend">
+                <div class="legend-item"><span class="legend-dot dist-skill"></span><strong>Skill Match:</strong> <span id="legend-skill-val" class="monospace">40%</span></div>
+                <div class="legend-item"><span class="legend-dot dist-workload"></span><strong>Workload Balance:</strong> <span id="legend-workload-val" class="monospace">30%</span></div>
+                <div class="legend-item"><span class="legend-dot dist-avail"></span><strong>Availability:</strong> <span id="legend-avail-val" class="monospace">20%</span></div>
+                <div class="legend-item"><span class="legend-dot dist-rel"></span><strong>Reliability:</strong> <span id="legend-rel-val" class="monospace">10%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sliders Grid -->
+          <div class="grid-2" style="margin-top: 18px;">
+            <!-- 1. Skill Match -->
+            <div class="card-panel slider-panel">
+              <div class="slider-panel-header">
+                <div class="slider-title-group">
+                  <div class="slider-icon-box skill">🎯</div>
+                  <div>
+                    <h4>Skill Match Weight</h4>
+                    <span class="slider-subtext">Weight assigned to employee proficiency (Beginner: 50%, Intermediate: 75%, Advanced: 100%)</span>
+                  </div>
+                </div>
+                <div class="slider-num-badge skill monospace" id="config-skill-badge">40%</div>
+              </div>
+              <div class="slider-control-body">
+                <input type="range" min="0" max="100" step="1" value="40" id="config-skill-slider" class="weight-slider skill">
+                <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              </div>
+            </div>
+
+            <!-- 2. Workload Balance -->
+            <div class="card-panel slider-panel">
+              <div class="slider-panel-header">
+                <div class="slider-title-group">
+                  <div class="slider-icon-box workload">⚖️</div>
+                  <div>
+                    <h4>Workload Balance Weight</h4>
+                    <span class="slider-subtext">Prioritizes employees with lower active working hours to avoid burnout and bottlenecks</span>
+                  </div>
+                </div>
+                <div class="slider-num-badge workload monospace" id="config-workload-badge">30%</div>
+              </div>
+              <div class="slider-control-body">
+                <input type="range" min="0" max="100" step="1" value="30" id="config-workload-slider" class="weight-slider workload">
+                <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              </div>
+            </div>
+
+            <!-- 3. Availability -->
+            <div class="card-panel slider-panel">
+              <div class="slider-panel-header">
+                <div class="slider-title-group">
+                  <div class="slider-icon-box avail">⏳</div>
+                  <div>
+                    <h4>Availability Margin Weight</h4>
+                    <span class="slider-subtext">Rewards candidates having generous headroom before maximum 40h/week capacity</span>
+                  </div>
+                </div>
+                <div class="slider-num-badge avail monospace" id="config-avail-badge">20%</div>
+              </div>
+              <div class="slider-control-body">
+                <input type="range" min="0" max="100" step="1" value="20" id="config-avail-slider" class="weight-slider avail">
+                <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              </div>
+            </div>
+
+            <!-- 4. Reliability -->
+            <div class="card-panel slider-panel">
+              <div class="slider-panel-header">
+                <div class="slider-title-group">
+                  <div class="slider-icon-box rel">📈</div>
+                  <div>
+                    <h4>Reliability &amp; Delivery Weight</h4>
+                    <span class="slider-subtext">Evaluates track record of past task completions and on-time delivery rates</span>
+                  </div>
+                </div>
+                <div class="slider-num-badge rel monospace" id="config-rel-badge">10%</div>
+              </div>
+              <div class="slider-control-body">
+                <input type="range" min="0" max="100" step="1" value="10" id="config-rel-slider" class="weight-slider rel">
+                <div class="slider-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRIORITY AGING SLA THRESHOLDS SECTION -->
+          <div class="card-panel" style="margin-top: 24px;">
+            <div class="card-panel-header">
+              <div>
+                <div class="console-kicker" style="color: var(--accent-amber-bright);">SLA GOVERNANCE</div>
+                <h3>Priority Aging SLA Thresholds</h3>
+                <p>Define maximum pending wait duration before tasks escalate into Attention Required or Critical Aging alerts.</p>
+              </div>
+              <span class="telemetry-pill">DYNAMIC ESCALATION ACTIVE</span>
+            </div>
+            <div class="card-panel-body">
+              <div class="grid-2">
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="config-sla-critical" style="font-weight: 700; font-size: 13px; color: var(--danger); display: flex; align-items: center; gap: 6px;">
+                      <span>🔥 Critical Priority Max Wait</span>
+                    </label>
+                    <span class="badge paused" style="font-size: 11px;">Minutes</span>
+                  </div>
+                  <input type="number" id="config-sla-critical" class="form-control-compact" min="1" max="1440" value="15" style="width: 100%;">
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Tasks pending longer than this trigger immediate Critical Aging warnings. Default: 15 min.</p>
+                </div>
+
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="config-sla-high" style="font-weight: 700; font-size: 13px; color: #f97316; display: flex; align-items: center; gap: 6px;">
+                      <span>⚡ High Priority Max Wait</span>
+                    </label>
+                    <span class="badge pending" style="font-size: 11px;">Hours</span>
+                  </div>
+                  <input type="number" id="config-sla-high" class="form-control-compact" min="1" max="168" value="2" style="width: 100%;">
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Escalates to Attention Required when unallocated past this window. Default: 2 hours.</p>
+                </div>
+
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-top: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="config-sla-medium" style="font-weight: 700; font-size: 13px; color: #3b82f6; display: flex; align-items: center; gap: 6px;">
+                      <span>⚖️ Medium Priority Max Wait</span>
+                    </label>
+                    <span class="badge inprogress" style="font-size: 11px;">Hours</span>
+                  </div>
+                  <input type="number" id="config-sla-medium" class="form-control-compact" min="1" max="720" value="24" style="width: 100%;">
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Standard sprint backlog SLA threshold before priority aging starts. Default: 24 hours.</p>
+                </div>
+
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-top: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label for="config-sla-low" style="font-weight: 700; font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 6px;">
+                      <span>📋 Low Priority Max Wait</span>
+                    </label>
+                    <span class="badge completed" style="font-size: 11px;">Hours</span>
+                  </div>
+                  <input type="number" id="config-sla-low" class="form-control-compact" min="1" max="1440" value="72" style="width: 100%;">
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Background/deferred task threshold before aging flags appear. Default: 72 hours.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PREEMPTION REASSIGNMENT TIMER SECTION -->
+          <div class="card-panel" style="margin-top: 24px;">
+            <div class="card-panel-header">
+              <div>
+                <div class="console-kicker" style="color: var(--accent-amber-bright);">PREEMPTIVE SCHEDULING</div>
+                <h3>Preempted Task Waiting Duration</h3>
+                <p>Configure the waiting timer before a preempted task initiates automatic reassignment to an eligible replacement employee.</p>
+              </div>
+              <span class="telemetry-pill">TIMER GOVERNANCE ACTIVE</span>
+            </div>
+            <div class="card-panel-body">
+              <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 16px; max-width: 600px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <label for="config-preemption-timeout" style="font-weight: 700; font-size: 13px; color: var(--text-main); display: flex; align-items: center; gap: 6px;">
+                    <span>⏱️ Reassignment Timeout Duration</span>
+                  </label>
+                  <span class="badge inprogress" style="font-size: 11px;">Minutes</span>
+                </div>
+                <input type="number" id="config-preemption-timeout" class="form-control-compact" min="1" max="1440" value="30" style="width: 100%;">
+                <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+                  When a task is preempted, it waits for this duration. If the original employee remains unavailable/occupied when the timer expires, the assignment engine automatically transfers it to the best available replacement candidate. Default: 30 minutes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- GOVERNANCE: WORKLOAD, AGING RULES, PREEMPTION PROTECTION & NOTIFICATIONS -->
+          <div class="card-panel" style="margin-top: 24px;">
+            <div class="card-panel-header">
+              <div>
+                <div class="console-kicker">SYSTEM GOVERNANCE</div>
+                <h3>Workload, Aging Rules, Preemption &amp; Notification Policies</h3>
+                <p>Configure default workload caps, aging promotion rules, protected execution stages, and alert preferences.</p>
+              </div>
+            </div>
+            <div class="card-panel-body">
+              <div class="grid-2" style="gap: 14px;">
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                  <label for="config-default-max-workload" style="font-weight: 700; font-size: 13px; display:block; margin-bottom:6px;">Default Max Employee Workload (Hours/Week)</label>
+                  <input type="number" id="config-default-max-workload" class="form-control-compact" min="1" max="168" value="40" style="width:100%;">
+                </div>
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                  <label for="config-max-preempt-progress" style="font-weight: 700; font-size: 13px; display:block; margin-bottom:6px;">Protected Execution Stage Threshold (% Progress)</label>
+                  <input type="number" id="config-max-preempt-progress" class="form-control-compact" min="10" max="99" value="85" style="width:100%;">
+                  <p style="font-size: 11px; color: var(--text-muted); margin-top:4px;">Tasks at or above this completion percentage are protected from preemption.</p>
+                </div>
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                  <label for="config-aging-cap" style="font-weight: 700; font-size: 13px; display:block; margin-bottom:6px;">Priority Aging Score Cap</label>
+                  <input type="number" id="config-aging-cap" class="form-control-compact" min="10" max="500" value="100" style="width:100%;">
+                </div>
+                <div style="background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 14px;">
+                  <label for="config-deadline-window-hours" style="font-weight: 700; font-size: 13px; display:block; margin-bottom:6px;">Upcoming Deadline Alert Window (Hours)</label>
+                  <input type="number" id="config-deadline-window-hours" class="form-control-compact" min="1" max="168" value="24" style="width:100%;">
+                </div>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px;">
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                  <input type="checkbox" id="config-allow-promotion"> Allow Aged Tasks to Promote Across Priority Tiers
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                  <input type="checkbox" id="config-emergency-immediate" checked> Immediate Reassignment on Severe Emergency
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                  <input type="checkbox" id="config-auto-resume" checked> Auto-Resume Original Employee on Availability
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                  <input type="checkbox" id="config-enable-deadline-alerts" checked> Enable Upcoming &amp; Overdue Deadline Alerts
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                  <input type="checkbox" id="config-enable-aging-alerts" checked> Enable Critical Aging Escalation Alerts
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- DEMO DATASET MANAGEMENT SECTION -->
+          <div class="card-panel" style="margin-top: 24px;">
+            <div class="card-panel-header">
+              <div>
+                <div class="console-kicker">DATASET BENCHMARK &amp; INITIALIZATION</div>
+                <h3>Enterprise Demo Dataset Management</h3>
+                <p>Initialize or reset the benchmark dataset: exactly 50 employees and 100 active tasks (35 Pending, 40 Assigned, 18 In Progress, 7 Paused).</p>
+              </div>
+              <button class="btn btn-danger" id="reset-demo-dataset-btn" onclick="window.handleResetDemoDataset()">
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                <span>Reset Demo Dataset (50 Emp / 100 Active Tasks)</span>
+              </button>
+            </div>
+            <div class="card-panel-body">
+              <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 16px; font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+                <p><strong>Dataset Composition:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 6px; margin-bottom: 8px;">
+                  <li><strong>50 Employees:</strong> Diverse technical roles (Java, Python, React, Cloud, DevOps, SQL, Testing, UI/UX) with realistic Beginner, Intermediate, and Advanced skill proficiencies, standard 40h/week workload capacities, and 6 simulated unavailable/on-leave personnel.</li>
+                  <li><strong>100 Active Uncompleted Tasks:</strong> 35 Pending (with aging wait times from minutes to days), 40 Assigned, 18 In Progress, and 7 Paused (preempted with saved progress).</li>
+                  <li><strong>15 Historical Completed Tasks:</strong> For accurate audit logs and analytics without counting toward the 100 active tasks.</li>
+                </ul>
+                <p style="font-size: 12px; color: #475569;">Safe initialization ensures restarts never duplicate records. Clicking the button above explicitly resets the database to this verified realistic distribution.</p>
               </div>
             </div>
           </div>
@@ -932,12 +1640,12 @@
                   <div class="form-group">
                     <label for="emp-emergency-type">Emergency Type *</label>
                     <select id="emp-emergency-type" required>
-                      <option value="Personal emergency">Personal emergency</option>
-                      <option value="Medical emergency">Medical emergency</option>
-                      <option value="Technical issue">Technical issue</option>
-                      <option value="Unable to continue assigned task" selected>Unable to continue assigned task</option>
-                      <option value="Unexpected workload issue">Unexpected workload issue</option>
-                      <option value="Other">Other</option>
+                      <option value="Personal emergency">Personal emergency (Grace wait timer)</option>
+                      <option value="Medical emergency">Medical emergency (Immediate reassignment)</option>
+                      <option value="Technical issue">Technical issue (15m grace wait timer)</option>
+                      <option value="Unable to continue assigned task" selected>Unable to continue assigned task (Immediate reassignment)</option>
+                      <option value="Unexpected workload issue">Unexpected workload issue (Grace wait timer)</option>
+                      <option value="Other">Other (Grace wait timer)</option>
                     </select>
                   </div>
                   <div class="form-group">
@@ -1095,6 +1803,12 @@
               <label for="modal-task-deadline">Deadline *</label>
               <input type="date" id="modal-task-deadline" required>
             </div>
+          </div>
+          <div class="form-group" style="margin-top:8px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input type="checkbox" id="modal-task-interruptible" checked>
+              <span>Interruptible (Allow preemption by higher-priority tasks)</span>
+            </label>
           </div>
         </div>
         <div class="modal-footer">
@@ -1280,10 +1994,128 @@
     </div>
   </div>
 
+  <!-- ============================================== -->
+  <!-- MODAL: HEURISTIC WEIGHT SIMULATION PREVIEW     -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="config-preview-modal">
+    <div class="modal-box modal-xl" style="max-width: 900px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+          <div>
+            <h3 style="margin: 0;">Heuristic Weight Scoring Simulation</h3>
+            <span style="font-size: 11px; color: var(--text-muted);">Preview candidate ranking changes under simulated weights. Live assignments and workloads remain unchanged.</span>
+          </div>
+        </div>
+        <button class="modal-close-btn" data-close="config-preview-modal">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <div class="simulation-banner">
+          <span class="telemetry-pill">SIMULATION MODE</span>
+          <span id="simulation-weights-summary" class="monospace">Weights: Skill 40% · Workload 30% · Availability 20% · Reliability 10%</span>
+        </div>
+        <div class="table-responsive" style="margin-top: 14px;">
+          <table class="custom-table" id="simulation-results-table">
+            <thead>
+              <tr>
+                <th>Task ID &amp; Title</th>
+                <th>Candidate Employee</th>
+                <th>Skill Prof.</th>
+                <th>Current Score</th>
+                <th>Simulated Score</th>
+                <th>Score Delta</th>
+                <th>Current Rank</th>
+                <th>Simulated Rank</th>
+                <th>Outcome Shift</th>
+              </tr>
+            </thead>
+            <tbody id="simulation-table-body">
+              <!-- Rendered dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="config-preview-modal">Close Preview</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREEMPTED TASK DETAILS MODAL -->
+  <div class="modal-overlay" id="preempted-task-detail-modal">
+    <div class="modal-box" style="max-width: 650px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0;" id="ptd-title">Preempted Task Checkpoint &amp; Diagnostics</h3>
+          <span style="font-size: 11px; color: var(--text-muted);" id="ptd-subtitle">Detailed preemption timeline and reassignment audit trail</span>
+        </div>
+        <button class="modal-close-btn" data-close="preempted-task-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="ptd-body" style="padding: 20px;">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="preempted-task-detail-modal">Close</button>
+        <button type="button" class="btn btn-primary" id="ptd-reassign-btn" onclick="window.triggerImmediateReassignmentFromModal()">Reassign Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMERGENCY REPORT DETAILS MODAL -->
+  <div class="modal-overlay" id="emergency-detail-modal">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0;" id="em-detail-title">Emergency Report Details</h3>
+          <span style="font-size: 11px; color: var(--text-muted);" id="em-detail-subtitle">Incident timeline, affected tasks, and reassignment audit</span>
+        </div>
+        <button class="modal-close-btn" data-close="emergency-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="em-detail-body" style="padding: 20px;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="emergency-detail-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEE DETAIL MODAL -->
+  <div class="modal-overlay" id="employee-detail-modal">
+    <div class="modal-box" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0;" id="emp-detail-title">Employee Profile</h3>
+          <span style="font-size: 11px; color: var(--text-muted);" id="emp-detail-subtitle">Skills, capacity, and active assignments</span>
+        </div>
+        <button class="modal-close-btn" data-close="employee-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="emp-detail-body" style="padding: 20px;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="employee-detail-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK DETAIL MODAL -->
+  <div class="modal-overlay" id="task-detail-modal">
+    <div class="modal-box" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0;" id="task-detail-title">Task Details &amp; Timeline</h3>
+          <span style="font-size: 11px; color: var(--text-muted);" id="task-detail-subtitle">Task lifecycle, aging score, and ownership audit</span>
+        </div>
+        <button class="modal-close-btn" data-close="task-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="task-detail-body" style="padding: 20px;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="task-detail-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION CONTAINER -->
   <div class="toast-container" id="toast-container"></div>
 
   <!-- APP SCRIPTS -->
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=3.0"></script>
 </body>
 </html>

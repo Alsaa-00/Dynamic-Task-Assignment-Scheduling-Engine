@@ -57,6 +57,27 @@ public class Assignment {
     @Column(name = "prev_employee_name")
     private String previousEmployeeName;
 
+    @Column(name = "prev_progress")
+    private Integer previousProgress;
+
+    @Column(name = "status_transition")
+    private String statusTransition;
+
+    @Column(name = "manager_id")
+    private String managerId;
+
+    @Column(name = "queue_position")
+    private Integer queuePosition;
+
+    @Column(name = "prev_task_status")
+    private String previousTaskStatus;
+
+    @Column(name = "new_task_status")
+    private String newTaskStatus;
+
+    @Column(name = "conflict_reason", length = 1000)
+    private String conflictReason;
+
     public Assignment() {}
 
     // ---------- getters & setters ----------
@@ -119,4 +140,25 @@ public class Assignment {
 
     public String getPreviousEmployeeName() { return previousEmployeeName; }
     public void setPreviousEmployeeName(String previousEmployeeName) { this.previousEmployeeName = previousEmployeeName; }
+
+    public Integer getPreviousProgress() { return previousProgress; }
+    public void setPreviousProgress(Integer previousProgress) { this.previousProgress = previousProgress; }
+
+    public String getStatusTransition() { return statusTransition; }
+    public void setStatusTransition(String statusTransition) { this.statusTransition = statusTransition; }
+
+    public String getManagerId() { return managerId; }
+    public void setManagerId(String managerId) { this.managerId = managerId; }
+
+    public Integer getQueuePosition() { return queuePosition; }
+    public void setQueuePosition(Integer queuePosition) { this.queuePosition = queuePosition; }
+
+    public String getPreviousTaskStatus() { return previousTaskStatus; }
+    public void setPreviousTaskStatus(String previousTaskStatus) { this.previousTaskStatus = previousTaskStatus; }
+
+    public String getNewTaskStatus() { return newTaskStatus; }
+    public void setNewTaskStatus(String newTaskStatus) { this.newTaskStatus = newTaskStatus; }
+
+    public String getConflictReason() { return conflictReason; }
+    public void setConflictReason(String conflictReason) { this.conflictReason = conflictReason; }
 }

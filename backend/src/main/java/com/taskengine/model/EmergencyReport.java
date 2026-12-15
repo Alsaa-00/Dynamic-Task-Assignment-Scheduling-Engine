@@ -39,6 +39,12 @@ public class EmergencyReport {
     @Column(name = "manager_response", length = 2000)
     private String managerResponse;
 
+    @Column(name = "reassignment_policy")
+    private String reassignmentPolicy; // IMMEDIATE or GRACE_WAIT
+
+    @Column(name = "grace_wait_minutes")
+    private Integer graceWaitMinutes;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -87,6 +93,12 @@ public class EmergencyReport {
 
     public String getManagerResponse() { return managerResponse; }
     public void setManagerResponse(String managerResponse) { this.managerResponse = managerResponse; }
+
+    public String getReassignmentPolicy() { return reassignmentPolicy; }
+    public void setReassignmentPolicy(String reassignmentPolicy) { this.reassignmentPolicy = reassignmentPolicy; }
+
+    public Integer getGraceWaitMinutes() { return graceWaitMinutes; }
+    public void setGraceWaitMinutes(Integer graceWaitMinutes) { this.graceWaitMinutes = graceWaitMinutes; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }

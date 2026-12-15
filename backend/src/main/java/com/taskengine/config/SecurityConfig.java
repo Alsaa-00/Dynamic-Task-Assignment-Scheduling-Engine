@@ -3,8 +3,11 @@ package com.taskengine.config;
 import com.taskengine.service.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,10 +17,12 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
@@ -32,6 +37,18 @@ public class SecurityConfig {
             .cors().configurationSource(corsConfigurationSource()).and()
             .csrf().disable()
             .headers().frameOptions().sameOrigin().and()
+            .exceptionHandling()
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"error\":\"Unauthorized\",\"message\":\"Authentication is required to access this resource.\"}");
+                })
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                    response.getWriter().write("{\"error\":\"Forbidden\",\"message\":\"Insufficient permissions for this operation.\"}");
+                })
+            .and()
             .authorizeRequests()
                 .antMatchers(
                     "/",
@@ -40,11 +57,19 @@ public class SecurityConfig {
                     "/js/**",
                     "/favicon.ico",
                     "/h2-console/**",
-                    "/api/auth/**",
+                    "/api/auth/login",
                     "/api/stream/**",
                     "/api/import/template/**"
                 ).permitAll()
-                .antMatchers("/api/**").permitAll() // Frontend uses API wrapper with session / auth headers
+                // Manager-only endpoints
+                .antMatchers(HttpMethod.GET, "/api/reports/**").hasRole("MANAGER")
+                .antMatchers(HttpMethod.POST, "/api/assignments/**", "/api/tasks", "/api/employees", "/api/demo/**", "/api/import/**", "/api/scheduling/evaluate/**", "/api/scheduling/preempted/**").hasRole("MANAGER")
+                .antMatchers(HttpMethod.PUT, "/api/tasks/**", "/api/employees/**", "/api/config/assignment/**").hasRole("MANAGER")
+                .antMatchers(HttpMethod.POST, "/api/config/assignment/reset").hasRole("MANAGER")
+                .antMatchers(HttpMethod.DELETE, "/api/tasks/**", "/api/employees/**").hasRole("MANAGER")
+                .antMatchers(HttpMethod.PATCH, "/api/emergencies/*/acknowledge", "/api/emergencies/*/resolve").hasRole("MANAGER")
+                // All other API endpoints require authenticated Manager or Employee session
+                .antMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()
             .and()
             .httpBasic();
